@@ -262,6 +262,23 @@
     </div>
   </section>
 
+  <section class="grade">
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>Taxa de conciliação por dia</h2>
+          <p class="dica">Percentual de itens fechados pelo motor em cada dia do período, com o piso de 95%</p>
+        </div>
+        <span class="acao" id="dias-abaixo"></span>
+      </div>
+      <div class="chart baixo"><canvas id="c-taxa"></canvas></div>
+      <div class="legenda">
+        <span><i style="background:#1f4e8c"></i>Taxa do dia</span>
+        <span><i style="background:#c8443a"></i>Piso de 95%</span>
+      </div>
+    </div>
+  </section>
+
   <section class="grade g3">
     <div class="card">
       <div class="cab">
@@ -636,6 +653,34 @@
     }));
   }
 
+  function montarTaxa() {
+    var S = D.serie_diaria;
+    var limite = quantosRotulos(larguraDe('c-taxa'), 62);
+    var passo = Math.max(1, Math.ceil(S.labels.length / limite));
+    var rotulos = S.labels.map(function (l, i) { return i % passo === 0 ? dataBR(l) : ''; });
+    var abaixo = S.taxa.filter(function (v) { return v < 95; }).length;
+    document.getElementById('dias-abaixo').textContent = abaixo
+      ? abaixo + ' dia(s) abaixo do piso' : 'nenhum dia abaixo do piso';
+    return registrar(new Chart(document.getElementById('c-taxa'), {
+      type:'line',
+      data:{labels: rotulos, datasets:[
+        {label:'Taxa do dia', data:S.taxa, borderColor:'#1f4e8c', backgroundColor:'rgba(31,78,140,.10)',
+         fill:true, borderWidth:1.6, pointRadius:0, tension:.25, spanGaps:true},
+        {label:'Piso', data:S.taxa.map(function () { return 95; }), borderColor:'#c8443a',
+         borderWidth:1.2, borderDash:[5,4], pointRadius:0, fill:false}
+      ]},
+      options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          return c.dataset.label + ': ' + nf2.format(c.parsed.y) + '%';}}}},
+        scales:{
+          x:{grid:{display:false}, border:{display:false},
+             ticks:{maxRotation:0, minRotation:0, autoSkip:false, font:{size:11}}},
+          y:{min:80, max:100, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:5, font:{size:11}, callback:function (v) { return v + '%'; }}}
+        }}
+    }));
+  }
+
   function montarTipos() {
     var tipos = D.excecoes_por_tipo.slice(0, 8);
     return registrar(new Chart(document.getElementById('c-tipos'), {
@@ -735,6 +780,7 @@
     graficos = [];
     montarDiario();
     montarExcecoesDia();
+    montarTaxa();
     montarTipos();
     montarResolucoes();
     montarMdr();
