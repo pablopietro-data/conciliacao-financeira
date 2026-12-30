@@ -22,48 +22,85 @@ Na planilha isso vira conferência manual linha a linha, e o erro que passa no d
 - Fecha cada item em um estado explícito: conciliado, resolvido pelo motor, exceção, pendência de prazo ou em trânsito.
 - Gera relatório de exceções com impacto, prioridade e ação sugerida, a lista de resoluções automáticas com a regra que fechou cada uma, o extrato de resíduo de centavo e o resumo que alimenta o dashboard.
 
+## Adquirentes, bandeiras e bancos
+
+O lojista não vende por um adquirente só, e cada contrato tem a sua taxa:
+
+| Adquirente | Pix | Crédito | Parcelado | Débito | Liquidação |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Getnet | 0,99% | 3,19% | 4,29% | 1,49% | Pix D+0, débito D+1 |
+| Rede | 1,29% | 3,49% | 4,69% | 1,69% | Pix D+0, débito D+1 |
+| Cielo | 1,19% | 3,39% | 4,49% | 1,59% | Pix D+1, débito D+2 |
+
+Bandeira existe em cartão (Visa, Mastercard, Elo e Amex); Pix e boleto não têm. O lote de repasse carrega o adquirente e a conta de liquidação, e o extrato carrega o banco de cada lançamento: Itaú, Bradesco, Banco do Brasil, Caixa e BTG Pactual, com a conta definida por loja e adquirente.
+
+O dashboard tem um recorte por adquirente, bandeira e banco: escolhe a dimensão, escolhe o valor, e a taxa, as exceções e o MDR efetivo acompanham. É o que mostra, por exemplo, que a Rede cobra 2,52% no período contra 3,49% de contrato no crédito, ou que a conta do BTG fechou 100% no período.
+
 ## Resultado da execução
 
-Período de 01/10/2026 a 28/12/2026, com 3.281 vendas, 844 lotes de repasse, 978 lançamentos no extrato, 210 títulos a pagar e 260 a receber.
+Período de 01/10/2026 a 28/12/2026, com 3.281 vendas, 1.623 lotes de repasse, 1.588 lançamentos no extrato, 210 títulos a pagar e 260 a receber, em três adquirentes (Getnet, Rede e Cielo), quatro bandeiras e cinco bancos.
 
 | Indicador | Valor |
 | --- | ---: |
-| Itens conciliáveis | 4.293 |
-| Conciliados (casamento exato) | 4.145 |
-| Resolvidos pelo motor | 67 |
-| Exceções abertas | 81 |
-| **Taxa de conciliação automática** | **98,1%** |
-| Taxa de casamento exato | 96,6% |
-| Cobertura do extrato (lançamentos classificados) | 100,0% (978 de 978) |
-| Resíduo de centavo registrado | R$ 0,25 em 16 itens |
-| Valor a recuperar | R$ 4.447,16 |
-| Valor em aberto | R$ 59.440,51 |
-| Pendências de prazo em aberto | 131 títulos, R$ 261.283,25 (22 vencidos) |
-| Repasses em trânsito, com data depois do corte | R$ 114.512,58 em 167 itens |
+| Itens conciliáveis | 4.903 |
+| Conciliados (casamento exato) | 4.755 |
+| Resolvidos pelo motor | 66 |
+| Exceções abertas | 82 |
+| **Taxa de conciliação automática** | **98,3%** |
+| Taxa de casamento exato | 97,0% |
+| Cobertura do extrato (lançamentos classificados) | 100,0% (1.588 de 1.588) |
+| Resíduo de centavo registrado | R$ 0,24 em 16 itens |
+| Valor a recuperar | R$ 3.112,86 |
+| Valor em aberto | R$ 57.074,51 |
+| Pendências de prazo em aberto | 145 títulos, R$ 288.523,30 (22 vencidos) |
+| Repasses em trânsito, com data depois do corte | R$ 115.720,41 em 322 itens |
 
 Por fase:
 
 | Fase | Itens | Exatos | Resolvidos | Exceções | Conciliação automática |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Venda x acquirer | 3.290 | 3.238 | 6 | 46 | 98,6% |
-| Repasse x extrato | 680 | 633 | 33 | 14 | 97,9% |
-| Chargeback | 5 | 1 | 2 | 2 | 60,0% |
+| Repasse x extrato | 1.303 | 1.256 | 33 | 14 | 98,9% |
+| Chargeback | 6 | 1 | 2 | 3 | 50,0% |
 | Contas a pagar | 135 | 129 | 0 | 6 | 95,6% |
-| Contas a receber | 183 | 144 | 26 | 13 | 92,9% |
-| **Total** | **4.293** | **4.145** | **67** | **81** | **98,1%** |
+| Contas a receber | 169 | 131 | 25 | 13 | 92,3% |
+| **Total** | **4.903** | **4.755** | **66** | **82** | **98,3%** |
 
 O caminho do dinheiro no período:
 
 | Etapa | Valor |
 | --- | ---: |
 | Vendas brutas | R$ 489.061,63 |
-| MDR cobrado (2,26% do bruto) | -R$ 11.037,12 |
-| Líquido a receber | R$ 478.024,51 |
-| Repasses conciliados | R$ 344.593,26 |
-| Diferenças de repasse em aberto | -R$ 9.155,64 |
-| **Caixa explicado pelo extrato** | **R$ 335.437,62** |
+| MDR cobrado (2,37% do bruto) | -R$ 11.614,98 |
+| Líquido a receber | R$ 477.446,65 |
+| Repasses conciliados | R$ 350.132,27 |
+| Diferenças de repasse em aberto | -R$ 6.874,03 |
+| **Caixa explicado pelo extrato** | **R$ 343.258,24** |
 
-MDR médio efetivo por meio: Pix 1,00%, cartão de crédito 3,22%, cartão parcelado 4,36%, cartão de débito 1,49%, boleto taxa fixa de R$ 2,49 por título.
+Por adquirente:
+
+| Adquirente | Transações | Valor bruto | MDR efetivo | Itens | Exceções | Conciliação automática |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Getnet | 1.412 | R$ 209.156 | 2,27% | 1.913 | 24 | 98,7% |
+| Rede | 1.147 | R$ 172.287 | 2,52% | 1.630 | 13 | 99,2% |
+| Cielo | 722 | R$ 107.931 | 2,34% | 1.042 | 12 | 98,8% |
+
+Por bandeira e por banco liquidante:
+
+| Bandeira | Transações | Conciliação automática |
+| --- | ---: | ---: |
+| Visa | 900 | 99,1% |
+| Mastercard | 569 | 97,5% |
+| Elo | 235 | 96,6% |
+| Amex | 87 | 97,7% |
+
+| Banco | Lançamentos | Itens | Conciliação automática |
+| --- | ---: | ---: | ---: |
+| Itaú | 888 | 406 | 99,3% |
+| Banco do Brasil | 201 | 319 | 98,1% |
+| Caixa | 198 | 278 | 99,6% |
+| Bradesco | 194 | 271 | 98,9% |
+| BTG Pactual | 107 | 157 | 100,0% |
 
 ## O que o motor fecha sozinho
 
@@ -71,33 +108,33 @@ São os casos em que a chave 1:1 não existe, mas a soma fecha. Cada um sai em `
 
 | Resolução | Casos | Valor | O que é |
 | --- | ---: | ---: | --- |
-| `RECEBIMENTO_AGRUPADO` | 21 | R$ 29.896,79 | um crédito quitou 2 ou 3 títulos do mesmo cliente |
-| `REPASSE_CONSOLIDADO` | 26 | R$ 14.402,03 | um crédito cobre vários lotes do mesmo dia |
-| `RECEBIMENTO_FRACIONADO` | 5 | R$ 6.872,30 | título recebido em duas parcelas que somam o valor |
-| `REPASSE_FRACIONADO` | 5 | R$ 2.738,99 | lote creditado em duas partes |
-| `MDR_A_FAVOR` | 6 | R$ 2.087,81 | taxa cobrada abaixo do contrato: nada a cobrar |
-| `REPASSE_COM_CHARGEBACK` | 2 | R$ 1.083,35 | crédito do lote veio menor exatamente pelo chargeback |
-| `CHARGEBACK_DEDUZIDO` | 2 | R$ 716,49 | chargeback descontado no repasse, sem débito separado |
+| `RECEBIMENTO_AGRUPADO` | 20 | R$ 19.073,93 | um crédito quitou 2 ou 3 títulos do mesmo cliente |
+| `REPASSE_CONSOLIDADO` | 26 | R$ 5.946,87 | um crédito cobre vários lotes do mesmo dia |
+| `RECEBIMENTO_FRACIONADO` | 5 | R$ 5.127,93 | título recebido em duas parcelas que somam o valor |
+| `MDR_A_FAVOR` | 6 | R$ 2.087,81 | taxa cobrada abaixo do contrato do adquirente |
+| `REPASSE_FRACIONADO` | 5 | R$ 1.849,24 | lote creditado em duas partes |
+| `REPASSE_COM_CHARGEBACK` | 2 | R$ 642,74 | crédito do lote veio menor exatamente pelo chargeback |
+| `CHARGEBACK_DEDUZIDO` | 2 | R$ 399,96 | chargeback descontado no repasse, sem débito separado |
 
 ## As exceções que o motor separa
 
 | Tipo | Casos | Valor | O que é |
 | --- | ---: | ---: | --- |
-| `REPASSE_SEM_ORIGEM` | 2 | R$ 15.004,85 | crédito de repasse no extrato sem lote no arquivo do acquirer |
-| `RECEBIMENTO_SEM_TITULO` | 6 | R$ 12.620,39 | dinheiro entrou e não existe título a receber para dar baixa |
-| `PAGAMENTO_SEM_EXTRATO` | 3 | R$ 12.378,17 | título marcado como pago sem débito no extrato: risco de pagar duas vezes |
-| `REPASSE_NAO_IDENTIFICADO` | 7 | R$ 9.087,06 | lote vencido sem crédito correspondente no extrato |
-| `PAGAMENTO_SEM_TITULO` | 2 | R$ 6.910,70 | débito no extrato sem título a pagar |
-| `BAIXA_PARCIAL` | 5 | R$ 2.621,88 | título recebido só em parte, saldo ainda em aberto |
-| `RECEBIMENTO_SEM_EXTRATO` | 2 | R$ 1.906,67 | título baixado sem crédito no extrato |
-| `VENDA_SEM_TRANSACAO` | 12 | R$ 1.532,67 | venda aprovada que o acquirer não processou |
-| `TRANSACAO_SEM_VENDA` | 9 | R$ 926,44 | transação no acquirer sem venda no sistema |
+| `REPASSE_SEM_ORIGEM` | 2 | R$ 17.472,54 | crédito de repasse no extrato sem lote no arquivo do acquirer |
+| `RECEBIMENTO_SEM_TITULO` | 6 | R$ 13.478,39 | dinheiro entrou e não existe título a receber para dar baixa |
+| `PAGAMENTO_SEM_TITULO` | 2 | R$ 7.846,19 | débito no extrato sem título a pagar |
+| `REPASSE_NAO_IDENTIFICADO` | 7 | R$ 6.840,34 | lote vencido sem crédito correspondente no extrato |
+| `PAGAMENTO_SEM_EXTRATO` | 3 | R$ 6.580,17 | título marcado como pago sem débito no extrato: risco de pagar duas vezes |
+| `RECEBIMENTO_SEM_EXTRATO` | 2 | R$ 3.324,21 | título baixado sem crédito no extrato |
+| `VENDA_SEM_TRANSACAO` | 12 | R$ 1.532,67 | venda aprovada que o adquirente não processou |
+| `BAIXA_PARCIAL` | 5 | R$ 1.372,34 | título recebido só em parte, saldo ainda em aberto |
+| `TRANSACAO_SEM_VENDA` | 9 | R$ 1.041,07 | transação no acquirer sem venda no sistema |
 | `DUPLICIDADE` | 3 | R$ 746,69 | a mesma venda processada duas vezes |
-| `ESTORNO_NAO_REPASSADO` | 2 | R$ 518,07 | chargeback registrado no acquirer sem débito compensado |
-| `VALOR_DIVERGENTE` | 14 | R$ 195,00 | valor capturado diferente do valor da venda |
+| `VALOR_DIVERGENTE` | 14 | R$ 429,45 | valor capturado diferente do valor da venda |
+| `ESTORNO_NAO_REPASSADO` | 3 | R$ 320,88 | chargeback registrado no acquirer sem débito compensado |
 | `LOTE_DIVERGENTE` | 1 | R$ 187,40 | pagamento em lote saiu por valor diferente da soma dos títulos |
-| `MDR_DIVERGENTE` | 8 | R$ 109,54 | MDR cobrado acima da taxa do contrato |
-| `REPASSE_VALOR_DIVERGENTE` | 5 | R$ 68,58 | lote caiu com valor diferente do esperado |
+| `REPASSE_VALOR_DIVERGENTE` | 5 | R$ 33,69 | lote caiu com valor diferente do esperado |
+| `MDR_DIVERGENTE` | 8 | R$ 22,41 | MDR cobrado acima da taxa do contrato do adquirente |
 
 Cada linha do `out/excecoes.csv` traz a chave do item, o valor esperado, o valor encontrado, o impacto no caixa, a prioridade e a ação que o analista toma.
 
