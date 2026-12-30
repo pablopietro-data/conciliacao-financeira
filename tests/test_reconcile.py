@@ -1,9 +1,13 @@
 """Testes do motor de conciliação.
 
 O gerador planta defeitos de propósito e registra cada um em
-data/defeitos_plantados.json. O teste principal confere que o motor encontra
-todos eles, na fase certa. Os outros testes cobrem as regras que sustentam o
-resultado: tolerância, soma dos lotes, saldo do extrato e prioridade.
+data/defeitos_plantados.json, com a fase, o tipo e o desfecho esperado. O teste
+principal confere que o motor acha todos eles e termina no estado certo:
+exceção quando precisa de gente, resolvido quando o próprio motor fecha.
+
+Os outros testes cobrem o que sustenta o resultado: nenhum lançamento do extrato
+sem classificação, nenhuma exceção abaixo da tolerância, soma dos lotes, saldo do
+extrato e resíduo de centavo registrado.
 
 Uso: python -m unittest discover -s tests
 """
@@ -23,22 +27,30 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 import reconcile  # noqa: E402
 
-FASE_DO_DEFEITO = {
-    "VENDA_SEM_TRANSACAO": "venda_acquirer",
-    "TRANSACAO_SEM_VENDA": "venda_acquirer",
-    "VALOR_DIVERGENTE": "venda_acquirer",
-    "DUPLICIDADE": "venda_acquirer",
-    "MDR_DIVERGENTE": "venda_acquirer",
-    "REPASSE_NAO_IDENTIFICADO": "repasse_extrato",
-    "REPASSE_VALOR_DIVERGENTE": "repasse_extrato",
-    "REPASSE_SEM_ORIGEM": "repasse_extrato",
-    "ESTORNO_NAO_REPASSADO": "chargeback",
-    "PAGAMENTO_SEM_EXTRATO": "contas_pagar",
-    "PAGAMENTO_SEM_TITULO": "contas_pagar",
-    "LOTE_DIVERGENTE": "contas_pagar",
-    "RECEBIMENTO_SEM_EXTRATO": "contas_receber",
-    "RECEBIMENTO_SEM_TITULO": "contas_receber",
-    "BAIXA_PARCIAL": "contas_receber",
+# tipo plantado -> (fase, status que o item tem que terminar)
+DESTINO_DO_DEFEITO = {
+    "VENDA_SEM_TRANSACAO": ("venda_acquirer", "excecao"),
+    "TRANSACAO_SEM_VENDA": ("venda_acquirer", "excecao"),
+    "VALOR_DIVERGENTE": ("venda_acquirer", "excecao"),
+    "DUPLICIDADE": ("venda_acquirer", "excecao"),
+    "MDR_DIVERGENTE": ("venda_acquirer", "excecao"),
+    "MDR_A_FAVOR": ("venda_acquirer", "resolvido"),
+    "AJUSTE_CENTAVOS": ("venda_acquirer", "conciliado"),
+    "REPASSE_NAO_IDENTIFICADO": ("repasse_extrato", "excecao"),
+    "REPASSE_VALOR_DIVERGENTE": ("repasse_extrato", "excecao"),
+    "REPASSE_SEM_ORIGEM": ("repasse_extrato", "excecao"),
+    "REPASSE_CONSOLIDADO": ("repasse_extrato", "resolvido"),
+    "REPASSE_FRACIONADO": ("repasse_extrato", "resolvido"),
+    "ESTORNO_NAO_REPASSADO": ("chargeback", "excecao"),
+    "CHARGEBACK_DEDUZIDO": ("chargeback", "resolvido"),
+    "PAGAMENTO_SEM_EXTRATO": ("contas_pagar", "excecao"),
+    "PAGAMENTO_SEM_TITULO": ("contas_pagar", "excecao"),
+    "LOTE_DIVERGENTE": ("contas_pagar", "excecao"),
+    "RECEBIMENTO_SEM_EXTRATO": ("contas_receber", "excecao"),
+    "RECEBIMENTO_SEM_TITULO": ("contas_receber", "excecao"),
+    "BAIXA_PARCIAL": ("contas_receber", "excecao"),
+    "RECEBIMENTO_AGRUPADO": ("contas_receber", "resolvido"),
+    "RECEBIMENTO_FRACIONADO": ("contas_receber", "resolvido"),
 }
 
 
@@ -53,26 +65,71 @@ class TesteConciliacao(unittest.TestCase):
         cls.defeitos = manifesto["defeitos"]
 
     def test_encontra_todos_os_defeitos_plantados(self) -> None:
-        plantados = Counter((FASE_DO_DEFEITO[d["tipo"]], d["tipo"]) for d in self.defeitos)
-        encontrados = Counter((i.fase, i.tipo) for i in self.conciliacao.itens
-                              if i.status == "excecao")
+        plantados = Counter()
+        for defeito in self.defeitos:
+            fase, status = DESTINO_DO_DEFEITO[defeito["tipo"]]
+            plantados[(fase, defeito["tipo"], status)] += 1
+        encontrados = Counter((i.fase, i.tipo, i.status) for i in self.conciliacao.itens)
         for chave, quantidade in sorted(plantados.items()):
             with self.subTest(defeito=chave):
                 self.assertEqual(quantidade, encontrados.get(chave, 0),
                                  f"{chave} plantado {quantidade}x, encontrado "
                                  f"{encontrados.get(chave, 0)}x")
 
+    def test_todo_lancamento_do_extrato_esta_classificado(self) -> None:
+        sem_escopo = [l for l in self.conciliacao.lancamentos if not l.escopo]
+        self.assertEqual([], [(l.data, l.descricao, l.valor) for l in sem_escopo],
+                         "lançamento do extrato sem classificação: a cobertura tem que ser 100%")
+        self.assertEqual(100.0, self.resumo["cobertura"]["pct"])
+
+    def test_nenhuma_excecao_abaixo_da_tolerancia(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.status != "excecao" or item.valor_encontrado is None:
+                continue
+            with self.subTest(chave=item.chave, tipo=item.tipo):
+                if item.tipo == "MDR_DIVERGENTE":
+                    self.assertGreater(abs(item.impacto), reconcile.TOLERANCIA_VALOR)
+                elif item.tipo in ("VALOR_DIVERGENTE", "REPASSE_VALOR_DIVERGENTE"):
+                    self.assertGreater(abs(item.diferenca), reconcile.TOLERANCIA_VALOR)
+
+    def test_toda_resolucao_tem_regra_documentada(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.status != "resolvido":
+                continue
+            with self.subTest(chave=item.chave, tipo=item.tipo):
+                self.assertIn(item.tipo, reconcile.RESOLUCOES)
+                self.assertTrue(item.regra, "resolução sem regra registrada")
+
     def test_taxa_de_conciliacao(self) -> None:
         conciliacao = self.resumo["conciliacao"]
         self.assertEqual(conciliacao["itens"],
-                         conciliacao["conciliados"] + conciliacao["excecoes"])
-        self.assertGreaterEqual(conciliacao["taxa_automatica_pct"], 90.0)
+                         conciliacao["conciliados"] + conciliacao["resolvidos"]
+                         + conciliacao["excecoes"])
+        self.assertGreaterEqual(conciliacao["taxa_automatica_pct"], 98.0)
         self.assertLess(conciliacao["taxa_automatica_pct"], 100.0)
+        self.assertGreater(conciliacao["taxa_automatica_pct"],
+                           conciliacao["taxa_exata_pct"],
+                           "resolver sozinho tem que melhorar a taxa em relação ao casamento exato")
+
+    def test_pendencia_de_prazo_nao_e_excecao(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.status == "aberto":
+                self.assertEqual("", item.tipo)
+                self.assertIn(item.fase, ("contas_pagar", "contas_receber"))
 
     def test_repasse_em_transito_nao_e_excecao(self) -> None:
         for item in self.conciliacao.itens:
             if item.status == "em_transito":
-                self.assertEqual(item.tipo, "")
+                self.assertEqual("", item.tipo)
+
+    def test_residuo_de_centavo_fica_registrado(self) -> None:
+        residuos = [i for i in self.conciliacao.itens
+                    if i.status == "conciliado" and i.residuo]
+        self.assertTrue(residuos, "nenhum resíduo registrado: o gerador planta ajuste de centavo")
+        for item in residuos:
+            self.assertLessEqual(abs(item.residuo), reconcile.TOLERANCIA_VALOR)
+        total = sum(abs(i.residuo) for i in residuos)
+        self.assertEqual(float(reconcile.q2(total)), self.resumo["conciliacao"]["residuo"]["valor"])
 
     def test_soma_dos_lotes_bate_com_as_transacoes(self) -> None:
         aprovadas: dict[str, Decimal] = {}
@@ -86,12 +143,6 @@ class TesteConciliacao(unittest.TestCase):
             with self.subTest(lote=lote["lote"]):
                 self.assertEqual(Decimal(lote["valor_liquido"]),
                                  aprovadas[lote["lote"]].quantize(Decimal("0.01")))
-
-    def test_valor_divergente_esta_acima_da_tolerancia(self) -> None:
-        for item in self.conciliacao.itens:
-            if item.tipo == "VALOR_DIVERGENTE":
-                with self.subTest(chave=item.chave):
-                    self.assertGreater(abs(item.diferenca), reconcile.TOLERANCIA_VALOR)
 
     def test_mdr_cobrado_acima_do_contrato_da_prejuizo(self) -> None:
         divergentes = [i for i in self.conciliacao.itens if i.tipo == "MDR_DIVERGENTE"]
