@@ -1,8 +1,8 @@
-# Conciliação Financeira
+# Conciliador
 
 **Motor de conciliação de meios de pagamento e de contas a pagar/receber: cruza venda, arquivo do acquirer e extrato bancário, fecha sozinho o que a planilha não fecha, aponta o que sobrou e mede a taxa de conciliação automática.**
 
-Dashboard: **https://pablopietro-data.github.io/conciliacao-financeira/**
+Dashboard: **https://pablopietro-data.github.io/conciliador/**
 
 ![Dashboard de conciliação](preview.png)
 
@@ -171,7 +171,7 @@ Dashboard quebrado no celular passa despercebido: rótulo de data amontoado no e
 python3 tools/visual_check.py                          # 390, 768 e 1280 px
 python3 tools/visual_check.py --widths 360,390,768,1280,1440
 python3 tools/visual_check.py --screenshots out/visual  # salva um print por largura
-python3 tools/visual_check.py --url https://pablopietro-data.github.io/conciliacao-financeira/
+python3 tools/visual_check.py --url https://pablopietro-data.github.io/conciliador/
 ```
 
 O que ele acusa: rolagem lateral, elemento vazando da viewport, texto cortado, rótulo de eixo sobreposto ou maior que a área do gráfico, canvas estreito demais e texto abaixo de 10 px. Sai com código 1 quando encontra erro, então serve de portão em pipeline.
