@@ -1,0 +1,781 @@
+"""Gera as bases sintéticas do projeto de conciliação.
+
+Nada aqui é dado real. Vendas, transações do acquirer, extrato bancário e
+títulos a pagar/receber são inventados por este script, com seed fixa: rodar de
+novo produz exatamente os mesmos arquivos.
+
+Os defeitos plantados de propósito (venda que o acquirer não processou, taxa
+cobrada acima do contrato, repasse que não caiu, título pago sem débito no
+extrato, etc.) ficam registrados em data/defeitos_plantados.json. É esse arquivo
+que os testes usam para conferir se o motor encontra tudo o que foi plantado.
+
+Uso: python src/generate_data.py
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import random
+from datetime import date, timedelta
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+DADOS = RAIZ / "data"
+
+SEED = 20261229
+INICIO = date(2026, 10, 1)
+FIM = date(2026, 12, 28)
+SALDO_INICIAL = Decimal("184320.55")
+
+CENTAVO = Decimal("0.01")
+
+ESTABELECIMENTOS = [
+    ("Loja Centro", "12.345.678/0001-10"),
+    ("Loja Shopping", "12.345.678/0002-01"),
+    ("Loja Online", "12.345.678/0003-92"),
+]
+
+# meio, peso na quantidade de vendas
+MIX_MEIOS = [
+    ("pix", 0.42),
+    ("cartao_credito", 0.35),
+    ("cartao_debito", 0.20),
+    ("boleto", 0.03),
+]
+
+# taxa contratada por modalidade (fração do valor bruto)
+MDR_CONTRATADO = {
+    "pix": Decimal("0.0099"),
+    "cartao_credito": Decimal("0.0319"),
+    "cartao_parcelado": Decimal("0.0429"),
+    "cartao_debito": Decimal("0.0149"),
+}
+FEE_FIXO_BOLETO = Decimal("2.49")
+
+# prazo de repasse em dias úteis
+PRAZO_REPASSE = {"pix": 0, "cartao_credito": 30, "cartao_debito": 1, "boleto": 1}
+
+CODIGO_MODALIDADE = {
+    "pix": "PX",
+    "cartao_credito": "CR",
+    "cartao_parcelado": "CP",
+    "cartao_debito": "DB",
+    "boleto": "BL",
+}
+
+# parâmetros da log-normal de ticket, por meio
+TICKET = {
+    "pix": (4.6, 0.62),
+    "cartao_credito": (5.05, 0.70),
+    "cartao_debito": (4.25, 0.55),
+    "boleto": (5.95, 0.55),
+}
+
+FORNECEDORES = [
+    ("Distribuidora Norte Ltda", "04.881.223/0001-45"),
+    ("Transportadora Rota Sul", "08.112.994/0001-02"),
+    ("Aluguel Loja Shopping", "33.905.120/0001-88"),
+    ("Companhia de Energia", "07.442.010/0001-31"),
+    ("Sistema de gestão", "19.774.882/0001-09"),
+    ("Contabilidade Almeida", "12.008.334/0001-77"),
+    ("Material de escritório", "26.551.004/0001-12"),
+    ("Manutenção de loja", "40.220.119/0001-56"),
+    ("Agência de marketing", "15.332.887/0001-40"),
+    ("Embalagens Bom Pack", "09.874.556/0001-23"),
+]
+
+DESCRICAO_REPASSE_GENERICA = {
+    "pix": "CREDITO PIX",
+    "cartao_credito": "PAGAMENTO CARTAO",
+    "cartao_parcelado": "PAGAMENTO CARTAO",
+    "cartao_debito": "PAGAMENTO CARTAO",
+    "boleto": "PAGAMENTO BOLETO",
+}
+
+
+def q2(valor) -> Decimal:
+    return Decimal(valor).quantize(CENTAVO, rounding=ROUND_HALF_UP)
+
+
+def dia_util_seguinte(d: date, dias: int) -> date:
+    """Soma dias úteis (sábado e domingo não contam)."""
+    atual = d
+    restantes = dias
+    while restantes > 0:
+        atual += timedelta(days=1)
+        if atual.weekday() < 5:
+            restantes -= 1
+    return atual
+
+
+def escolher(rnd: random.Random, opcoes):
+    sorteio = rnd.random()
+    acumulado = 0.0
+    for item, peso in opcoes:
+        acumulado += peso
+        if sorteio <= acumulado:
+            return item
+    return opcoes[-1][0]
+
+
+def ticket(rnd: random.Random, meio: str) -> Decimal:
+    mu, sigma = TICKET[meio]
+    valor = rnd.lognormvariate(mu, sigma)
+    valor = max(8.0, min(valor, 24000.0))
+    return q2(valor)
+
+
+def gerar_vendas(rnd: random.Random) -> list[dict]:
+    vendas = []
+    sequencia = 0
+    dia = INICIO
+    fator_semana = [0.92, 0.96, 1.00, 1.06, 1.28, 1.42, 0.38]  # seg ... dom
+    while dia <= FIM:
+        base = 34 * fator_semana[dia.weekday()]
+        if dia.month == 12:
+            base *= 1 + 0.55 * (dia.day - 1) / 27  # ramp do Natal
+        quantidade = max(0, int(round(rnd.gauss(base, base * 0.12))))
+        for _ in range(quantidade):
+            sequencia += 1
+            estabelecimento, cnpj = ESTABELECIMENTOS[rnd.choices(
+                range(len(ESTABELECIMENTOS)), weights=[0.34, 0.31, 0.35])[0]]
+            meio = escolher(rnd, MIX_MEIOS)
+            parcelas = 1
+            if meio == "cartao_credito":
+                parcelas = rnd.choices([1, 2, 3, 4, 6], weights=[0.62, 0.14, 0.10, 0.08, 0.06])[0]
+            vendas.append({
+                "id_venda": f"V{dia:%Y%m%d}-{sequencia:04d}",
+                "data_venda": dia,
+                "hora": f"{rnd.randint(9, 20):02d}:{rnd.randint(0, 59):02d}",
+                "estabelecimento": estabelecimento,
+                "cnpj": cnpj,
+                "meio": meio,
+                "parcelas": parcelas,
+                "valor_bruto": ticket(rnd, meio),
+                "status": "aprovada",
+            })
+        dia += timedelta(days=1)
+    return vendas
+
+
+def modalidade_de(venda: dict) -> str:
+    if venda["meio"] == "cartao_credito" and venda["parcelas"] > 1:
+        return "cartao_parcelado"
+    return venda["meio"]
+
+
+def gerar_transacoes(rnd: random.Random, vendas: list[dict]) -> tuple[list[dict], list[dict]]:
+    transacoes = []
+    defeitos = []
+    indice_estab = {nome: i for i, (nome, _) in enumerate(ESTABELECIMENTOS)}
+
+    # sorteia quais vendas vão virar defeito antes de montar a base
+    sorteadas = rnd.sample(vendas, len(vendas))
+    sem_transacao = sorteadas[:12]
+    valor_divergente = sorteadas[12:26]
+    ja_marcadas = {v["id_venda"] for v in sem_transacao + valor_divergente}
+    elegiveis_mdr = [v for v in sorteadas if v["valor_bruto"] >= Decimal("380")
+                     and v["meio"] in ("pix", "cartao_debito", "cartao_credito")
+                     and v["id_venda"] not in ja_marcadas]
+    mdr_errado = elegiveis_mdr[:8]
+    usados = {v["id_venda"] for v in sem_transacao + valor_divergente + mdr_errado}
+    duplicadas = [v for v in sorteadas if v["id_venda"] not in usados][:3]
+    ids_sem_transacao = {v["id_venda"] for v in sem_transacao}
+    ids_valor_divergente = {v["id_venda"] for v in valor_divergente}
+    ids_mdr_errado = {v["id_venda"] for v in mdr_errado}
+    ids_duplicadas = {v["id_venda"] for v in duplicadas}
+
+    for venda in vendas:
+        if venda["id_venda"] in ids_sem_transacao:
+            defeitos.append({
+                "tipo": "VENDA_SEM_TRANSACAO",
+                "chave": venda["id_venda"],
+                "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer",
+            })
+            continue
+
+        modalidade = modalidade_de(venda)
+        valor_bruto = venda["valor_bruto"]
+        if venda["id_venda"] in ids_valor_divergente:
+            ajuste = rnd.choice([Decimal("-18.50"), Decimal("-0.90"), Decimal("24.00"),
+                                 Decimal("-112.00"), Decimal("0.75"), Decimal("-3.20"),
+                                 Decimal("-45.90"), Decimal("6.40")])
+            valor_bruto = q2(valor_bruto + ajuste)
+            defeitos.append({
+                "tipo": "VALOR_DIVERGENTE",
+                "chave": venda["id_venda"],
+                "detalhe": f"venda {venda['valor_bruto']} x captura {valor_bruto} no acquirer",
+            })
+
+        if modalidade == "boleto":
+            mdr_pct = Decimal("0")
+            mdr_fee = FEE_FIXO_BOLETO
+        else:
+            mdr_pct = MDR_CONTRATADO[modalidade]
+            mdr_fee = q2(valor_bruto * mdr_pct)
+
+        if venda["id_venda"] in ids_mdr_errado:
+            # acquirer aplicou a taxa de outra modalidade (parcelado em venda à vista, por exemplo)
+            taxa_errada = {
+                "pix": Decimal("0.0319"),
+                "cartao_debito": Decimal("0.0319"),
+                "cartao_credito": Decimal("0.0489"),
+                "cartao_parcelado": Decimal("0.0699"),
+            }[modalidade]
+            mdr_pct = taxa_errada
+            mdr_fee = q2(valor_bruto * mdr_pct)
+            defeitos.append({
+                "tipo": "MDR_DIVERGENTE",
+                "chave": venda["id_venda"],
+                "detalhe": f"MDR aplicado {mdr_pct:.2%} na modalidade {modalidade}",
+            })
+
+        data_prevista = dia_util_seguinte(venda["data_venda"], PRAZO_REPASSE[venda["meio"]])
+        lote = (f"LOTE-{data_prevista:%Y%m%d}-{indice_estab[venda['estabelecimento']] + 1:02d}"
+                f"{CODIGO_MODALIDADE[modalidade]}")
+
+        transacoes.append({
+            "nsu": f"{rnd.randint(100000000, 999999999)}",
+            "id_venda": venda["id_venda"],
+            "estabelecimento": venda["estabelecimento"],
+            "meio": venda["meio"],
+            "modalidade": modalidade,
+            "bandeira": "vista" if modalidade in ("pix", "boleto") else rnd.choice(["master", "visa", "elo"]),
+            "data_transacao": venda["data_venda"],
+            "data_prevista": data_prevista,
+            "valor_bruto": valor_bruto,
+            "mdr_pct": mdr_pct,
+            "mdr_fee": mdr_fee,
+            "valor_liquido": q2(valor_bruto - mdr_fee),
+            "parcelas": venda["parcelas"],
+            "status": "aprovada",
+            "lote": lote,
+        })
+
+        if venda["id_venda"] in ids_duplicadas:
+            # a mesma venda aparece duas vezes no arquivo, com NSU diferente
+            transacoes.append({
+                **transacoes[-1],
+                "nsu": f"{rnd.randint(100000000, 999999999)}",
+            })
+            defeitos.append({
+                "tipo": "DUPLICIDADE",
+                "chave": venda["id_venda"],
+                "detalhe": "venda processada duas vezes pelo acquirer",
+            })
+
+    # transações que existem no acquirer e não existem no sistema de vendas
+    for _ in range(9):
+        dia = INICIO + timedelta(days=rnd.randint(0, (FIM - INICIO).days))
+        estabelecimento, _ = ESTABELECIMENTOS[rnd.randint(0, 2)]
+        modalidade = rnd.choice(["cartao_credito", "cartao_debito", "pix"])
+        meio = modalidade if modalidade != "cartao_parcelado" else "cartao_credito"
+        valor_bruto = ticket(rnd, meio)
+        mdr_pct = MDR_CONTRATADO[modalidade]
+        mdr_fee = q2(valor_bruto * mdr_pct)
+        data_prevista = dia_util_seguinte(dia, PRAZO_REPASSE[meio])
+        lote = (f"LOTE-{data_prevista:%Y%m%d}-{indice_estab[estabelecimento] + 1:02d}"
+                f"{CODIGO_MODALIDADE[modalidade]}")
+        chave = f"V{dia:%Y%m%d}-9{rnd.randint(100, 999)}"
+        transacoes.append({
+            "nsu": f"{rnd.randint(100000000, 999999999)}",
+            "id_venda": chave,
+            "estabelecimento": estabelecimento,
+            "meio": meio,
+            "modalidade": modalidade,
+            "bandeira": rnd.choice(["master", "visa", "elo"]),
+            "data_transacao": dia,
+            "data_prevista": data_prevista,
+            "valor_bruto": valor_bruto,
+            "mdr_pct": mdr_pct,
+            "mdr_fee": mdr_fee,
+            "valor_liquido": q2(valor_bruto - mdr_fee),
+            "parcelas": 1,
+            "status": "aprovada",
+            "lote": lote,
+        })
+        defeitos.append({
+            "tipo": "TRANSACAO_SEM_VENDA",
+            "chave": chave,
+            "detalhe": "transação no acquirer sem venda correspondente no sistema",
+        })
+
+    return transacoes, defeitos
+
+
+def gerar_estornos(rnd: random.Random, transacoes: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Cria estornos (chargebacks) sobre transações já aprovadas.
+
+    O estorno aparece no arquivo do acquirer como transação negativa, ligada
+    ao NSU original, e deve ser compensado por um débito no extrato. Em cinco
+    dos seis casos o débito não acontece.
+    """
+    candidatas = [t for t in transacoes
+                  if t["status"] == "aprovada" and t["meio"] in ("cartao_credito", "cartao_debito")]
+    escolhidas = rnd.sample(candidatas, 6)
+    estornos = []
+    defeitos = []
+    for posicao, original in enumerate(escolhidas):
+        dia = original["data_transacao"] + timedelta(days=rnd.randint(12, 40))
+        if dia > FIM:
+            dia = FIM - timedelta(days=rnd.randint(1, 5))
+        data_prevista = dia_util_seguinte(dia, 1)
+        lote = f"LOTE-{data_prevista:%Y%m%d}-EST"
+        estornos.append({
+            "nsu": f"{rnd.randint(100000000, 999999999)}",
+            "id_venda": original["id_venda"],
+            "estabelecimento": original["estabelecimento"],
+            "meio": original["meio"],
+            "modalidade": original["modalidade"],
+            "bandeira": original["bandeira"],
+            "data_transacao": dia,
+            "data_prevista": data_prevista,
+            "valor_bruto": -original["valor_bruto"],
+            "mdr_pct": Decimal("0"),
+            "mdr_fee": Decimal("0"),
+            "valor_liquido": -original["valor_bruto"],
+            "parcelas": original["parcelas"],
+            "status": "estornada",
+            "lote": lote,
+            "nsu_original": original["nsu"],
+        })
+        original["status"] = "estornada"
+        if posicao >= 1:
+            defeitos.append({
+                "tipo": "ESTORNO_NAO_REPASSADO",
+                "chave": original["id_venda"],
+                "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato",
+            })
+    return estornos, defeitos
+
+
+def montar_lotes(transacoes: list[dict]) -> dict[str, dict]:
+    lotes: dict[str, dict] = {}
+    for t in transacoes:
+        if t["status"] == "estornada" or t["valor_bruto"] < 0:
+            continue
+        lote = lotes.setdefault(t["lote"], {
+            "lote": t["lote"],
+            "data_repasse": t["data_prevista"],
+            "estabelecimento": t["estabelecimento"],
+            "modalidade": t["modalidade"],
+            "valor_bruto": Decimal("0"),
+            "mdr_fee": Decimal("0"),
+            "valor_liquido": Decimal("0"),
+            "transacoes": 0,
+        })
+        lote["valor_bruto"] += t["valor_bruto"]
+        lote["mdr_fee"] += t["mdr_fee"]
+        lote["valor_liquido"] += t["valor_liquido"]
+        lote["transacoes"] += 1
+    for lote in lotes.values():
+        lote["valor_bruto"] = q2(lote["valor_bruto"])
+        lote["mdr_fee"] = q2(lote["mdr_fee"])
+        lote["valor_liquido"] = q2(lote["valor_liquido"])
+    return lotes
+
+
+def gerar_extrato_repasses(rnd: random.Random, lotes: dict[str, dict],
+                           estornos: list[dict]) -> tuple[list[dict], list[dict]]:
+    linhas = []
+    defeitos = []
+    # os defeitos de repasse caem em lotes de porte médio para cima: são os que doem
+    chaves = [c for c in sorted(lotes, key=lambda c: -lotes[c]["valor_liquido"])[18:130]
+              if lotes[c]["data_repasse"] <= FIM]
+    rnd.shuffle(chaves)
+    sem_credito = set(chaves[:7])
+    divergentes = set(chaves[7:12])
+
+    for chave in sorted(lotes):
+        lote = lotes[chave]
+        if lote["data_repasse"] > FIM:
+            continue  # ainda em trânsito
+        if chave in sem_credito:
+            defeitos.append({
+                "tipo": "REPASSE_NAO_IDENTIFICADO",
+                "chave": chave,
+                "detalhe": f"lote de {lote['data_repasse']} não apareceu no extrato",
+            })
+            continue
+        valor = lote["valor_liquido"]
+        if chave in divergentes:
+            diferenca = -q2(valor * Decimal(f"{rnd.uniform(0.002, 0.012):.4f}"))
+            valor = q2(valor + diferenca)
+            defeitos.append({
+                "tipo": "REPASSE_VALOR_DIVERGENTE",
+                "chave": chave,
+                "detalhe": f"extrato creditou {valor} para um lote de {lote['valor_liquido']}",
+            })
+        if rnd.random() < 0.72:
+            descricao = f"REPASSE {chave}"
+            documento = chave
+        else:
+            descricao = DESCRICAO_REPASSE_GENERICA[lote["modalidade"]]
+            documento = ""
+        linhas.append({
+            "data": lote["data_repasse"],
+            "descricao": descricao,
+            "documento": documento,
+            "tipo": "credito",
+            "valor": valor,
+        })
+
+    # estornos compensados no extrato: só o primeiro caso vira débito
+    for posicao, estorno in enumerate(estornos):
+        if estorno["data_prevista"] > FIM:
+            continue
+        if posicao == 0:
+            linhas.append({
+                "data": estorno["data_prevista"],
+                "descricao": f"ESTORNO CHARGEBACK NSU {estorno['nsu_original']}",
+                "documento": estorno["nsu_original"],
+                "tipo": "debito",
+                "valor": abs(estorno["valor_bruto"]),
+            })
+
+    # dois créditos de repasse que não existem no arquivo do acquirer
+    for _ in range(2):
+        dia = INICIO + timedelta(days=rnd.randint(20, (FIM - INICIO).days))
+        linhas.append({
+            "data": dia,
+            "descricao": "PAGAMENTO CARTAO",
+            "documento": "",
+            "tipo": "credito",
+            "valor": q2(rnd.uniform(1800, 9400)),
+        })
+        defeitos.append({
+            "tipo": "REPASSE_SEM_ORIGEM",
+            "chave": f"extrato {dia}",
+            "detalhe": "crédito de repasse no extrato sem lote correspondente",
+        })
+
+    return linhas, defeitos
+
+
+def gerar_titulos_ap(rnd: random.Random) -> list[dict]:
+    titulos = []
+    for posicao in range(210):
+        fornecedor, cnpj = FORNECEDORES[rnd.choices(range(len(FORNECEDORES)),
+                                                    weights=[16, 14, 3, 6, 4, 3, 9, 8, 5, 12])[0]]
+        emissao = INICIO - timedelta(days=rnd.randint(0, 20)) + timedelta(days=rnd.randint(0, 88))
+        vencimento = emissao + timedelta(days=rnd.choice([7, 15, 21, 30, 30, 45]))
+        valor = q2(rnd.lognormvariate(7.6, 0.75))
+        valor = max(Decimal("120.00"), min(valor, Decimal("48000.00")))
+        titulos.append({
+            "id_titulo": f"AP-2026-{posicao + 1:04d}",
+            "fornecedor": fornecedor,
+            "documento_fornecedor": cnpj,
+            "emissao": emissao,
+            "vencimento": vencimento,
+            "valor": valor,
+            "status": "aberto",
+            "data_pagamento": "",
+            "lote_pagamento": "",
+        })
+    return titulos
+
+
+def gerar_pagamentos_ap(rnd: random.Random, titulos: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Marca os títulos como pagos e devolve os débitos correspondentes no extrato."""
+    linhas = []
+    defeitos = []
+    candidatos = [t for t in titulos if t["vencimento"] <= FIM]
+    rnd.shuffle(candidatos)
+    em_lote = candidatos[:30]
+    individuais = candidatos[30:]
+    abertos_vencidos = individuais[:12]
+    sem_debito = individuais[12:15]
+    pagos = individuais[15:]
+
+    for titulo in abertos_vencidos:
+        titulo["status"] = "aberto"  # vencido e não pago
+
+    for titulo in em_lote:
+        titulo["status"] = "pago"
+        titulo["lote_pagamento"] = "4471"
+
+    for titulo in sem_debito:
+        titulo["status"] = "pago"
+        titulo["data_pagamento"] = titulo["vencimento"] + timedelta(days=rnd.randint(0, 2))
+        defeitos.append({
+            "tipo": "PAGAMENTO_SEM_EXTRATO",
+            "chave": titulo["id_titulo"],
+            "detalhe": "título marcado como pago no ERP sem débito no extrato",
+        })
+
+    for titulo in pagos:
+        titulo["status"] = "pago"
+        data_pagamento = titulo["vencimento"] + timedelta(days=rnd.choice([-2, -1, 0, 0, 0, 1, 2, 4]))
+        titulo["data_pagamento"] = data_pagamento
+        if rnd.random() < 0.6:
+            descricao = f"PAGTO {titulo['id_titulo']}"
+            documento = titulo["id_titulo"]
+        else:
+            descricao = f"TED {titulo['fornecedor'].upper()}"
+            documento = ""
+        linhas.append({
+            "data": data_pagamento,
+            "descricao": descricao,
+            "documento": documento,
+            "tipo": "debito",
+            "valor": titulo["valor"],
+        })
+
+    # pagamento em lote: um único débito para 30 títulos
+    total_lote = q2(sum(t["valor"] for t in em_lote))
+    data_lote = max(t["vencimento"] for t in em_lote)
+    linhas.append({
+        "data": data_lote,
+        "descricao": "LOTE 4471 PAGAMENTO FORNECEDORES",
+        "documento": "4471",
+        "tipo": "debito",
+        "valor": total_lote,
+    })
+    defeitos.append({
+        "tipo": "LOTE_DIVERGENTE",
+        "chave": "4471",
+        "detalhe": f"lote de pagamento saiu com valor diferente da soma dos títulos ({total_lote})",
+    })
+    # o lote sai com 187,40 a mais do que a soma dos títulos
+    linhas[-1]["valor"] = q2(total_lote + Decimal("187.40"))
+
+    # dois débitos sem título correspondente
+    for posicao in range(2):
+        dia = INICIO + timedelta(days=rnd.randint(10, (FIM - INICIO).days))
+        linhas.append({
+            "data": dia,
+            "descricao": f"TED FORNECEDOR NOVO {posicao + 1}",
+            "documento": "",
+            "tipo": "debito",
+            "valor": q2(rnd.uniform(900, 7800)),
+        })
+        defeitos.append({
+            "tipo": "PAGAMENTO_SEM_TITULO",
+            "chave": f"extrato {dia}",
+            "detalhe": "débito no extrato sem título a pagar correspondente",
+        })
+
+    return linhas, defeitos
+
+
+def gerar_titulos_ar(rnd: random.Random) -> list[dict]:
+    titulos = []
+    for posicao in range(260):
+        cliente = f"Cliente {rnd.randint(1, 180):03d}"
+        emissao = INICIO - timedelta(days=rnd.randint(0, 15)) + timedelta(days=rnd.randint(0, 88))
+        vencimento = emissao + timedelta(days=rnd.choice([15, 21, 30, 30, 45, 60]))
+        valor = q2(rnd.lognormvariate(6.9, 0.8))
+        valor = max(Decimal("80.00"), min(valor, Decimal("32000.00")))
+        titulos.append({
+            "id_titulo": f"AR-2026-{posicao + 1:04d}",
+            "cliente": cliente,
+            "emissao": emissao,
+            "vencimento": vencimento,
+            "valor": valor,
+            "status": "aberto",
+            "data_recebimento": "",
+            "valor_recebido": "",
+        })
+    return titulos
+
+
+def gerar_recebimentos_ar(rnd: random.Random, titulos: list[dict]) -> tuple[list[dict], list[dict]]:
+    linhas = []
+    defeitos = []
+    candidatos = [t for t in titulos if t["vencimento"] <= FIM]
+    rnd.shuffle(candidatos)
+    vencidos = candidatos[:10]
+    sem_credito = candidatos[10:12]
+    parciais = candidatos[12:17]
+    recebidos = candidatos[17:]
+
+    for titulo in vencidos:
+        titulo["status"] = "aberto"
+
+    for titulo in sem_credito:
+        titulo["status"] = "recebido"
+        titulo["data_recebimento"] = titulo["vencimento"] + timedelta(days=1)
+        titulo["valor_recebido"] = titulo["valor"]
+        defeitos.append({
+            "tipo": "RECEBIMENTO_SEM_EXTRATO",
+            "chave": titulo["id_titulo"],
+            "detalhe": "título baixado no ERP sem crédito no extrato",
+        })
+
+    for titulo in parciais:
+        recebido = q2(titulo["valor"] * Decimal("0.60"))
+        titulo["status"] = "parcial"
+        titulo["data_recebimento"] = titulo["vencimento"] + timedelta(days=1)
+        titulo["valor_recebido"] = recebido
+        linhas.append({
+            "data": titulo["data_recebimento"],
+            "descricao": f"RECEB {titulo['id_titulo']}",
+            "documento": titulo["id_titulo"],
+            "tipo": "credito",
+            "valor": recebido,
+        })
+        defeitos.append({
+            "tipo": "BAIXA_PARCIAL",
+            "chave": titulo["id_titulo"],
+            "detalhe": f"título de {titulo['valor']} recebido parcialmente ({recebido})",
+        })
+
+    for titulo in recebidos:
+        titulo["status"] = "recebido"
+        data_recebimento = titulo["vencimento"] + timedelta(days=rnd.choice([-1, 0, 0, 0, 1, 2, 6]))
+        titulo["data_recebimento"] = data_recebimento
+        titulo["valor_recebido"] = titulo["valor"]
+        if rnd.random() < 0.6:
+            descricao = f"RECEB {titulo['id_titulo']}"
+            documento = titulo["id_titulo"]
+        else:
+            descricao = f"PIX RECEBIDO {titulo['cliente'].upper()}"
+            documento = ""
+        linhas.append({
+            "data": data_recebimento,
+            "descricao": descricao,
+            "documento": documento,
+            "tipo": "credito",
+            "valor": titulo["valor"],
+        })
+
+    # seis créditos sem título correspondente
+    for posicao in range(6):
+        dia = INICIO + timedelta(days=rnd.randint(5, (FIM - INICIO).days))
+        linhas.append({
+            "data": dia,
+            "descricao": f"PIX RECEBIDO CLIENTE {rnd.randint(181, 320):03d}",
+            "documento": "",
+            "tipo": "credito",
+            "valor": q2(rnd.uniform(150, 5200)),
+        })
+        defeitos.append({
+            "tipo": "RECEBIMENTO_SEM_TITULO",
+            "chave": f"extrato {dia}",
+            "detalhe": "crédito no extrato sem título a receber correspondente",
+        })
+
+    return linhas, defeitos
+
+
+def gerar_ruido(rnd: random.Random) -> list[dict]:
+    """Lançamentos que não fazem parte da conciliação, só para o extrato parecer extrato."""
+    linhas = []
+    for mes in (10, 11, 12):
+        linhas.append({
+            "data": date(2026, mes, 5),
+            "descricao": "TARIFA PACOTE DE SERVICOS",
+            "documento": "",
+            "tipo": "debito",
+            "valor": Decimal("129.90"),
+        })
+    for mes in (10, 11, 12):
+        linhas.append({
+            "data": date(2026, mes, 28),
+            "descricao": "RENDIMENTO APLICACAO AUTOMATICA",
+            "documento": "",
+            "tipo": "credito",
+            "valor": q2(rnd.uniform(380, 1150)),
+        })
+    for mes in (10, 11, 12):
+        linhas.append({
+            "data": date(2026, mes, 15),
+            "descricao": "IOF SOBRE APLICACAO",
+            "documento": "",
+            "tipo": "debito",
+            "valor": q2(rnd.uniform(12, 60)),
+        })
+    return linhas
+
+
+def gravar_csv(nome: str, colunas: list[str], linhas: list[dict]) -> None:
+    caminho = DADOS / nome
+    with caminho.open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+        escritor.writeheader()
+        for linha in linhas:
+            registro = {}
+            for coluna in colunas:
+                valor = linha.get(coluna, "")
+                # a taxa contratada precisa de 4 casas: 0,99% não pode virar 0,01
+                registro[coluna] = f"{valor:.4f}" if coluna == "mdr_pct" and isinstance(valor, Decimal) \
+                    else formatar(valor)
+            escritor.writerow(registro)
+    print(f"  {nome}: {len(linhas)} linhas")
+
+
+def formatar(valor):
+    if isinstance(valor, Decimal):
+        return f"{valor:.2f}"
+    if isinstance(valor, date):
+        return valor.isoformat()
+    return valor
+
+
+def main() -> None:
+    DADOS.mkdir(exist_ok=True)
+    rnd = random.Random(SEED)
+    print("Gerando bases sintéticas")
+
+    vendas = gerar_vendas(rnd)
+    transacoes, defeitos_vendas = gerar_transacoes(rnd, vendas)
+    estornos, defeitos_estornos = gerar_estornos(rnd, transacoes)
+    transacoes.extend(estornos)
+    lotes = montar_lotes(transacoes)
+    extrato_repasse, defeitos_repasse = gerar_extrato_repasses(rnd, lotes, estornos)
+
+    titulos_ap = gerar_titulos_ap(rnd)
+    debitos_ap, defeitos_ap = gerar_pagamentos_ap(rnd, titulos_ap)
+    titulos_ar = gerar_titulos_ar(rnd)
+    creditos_ar, defeitos_ar = gerar_recebimentos_ar(rnd, titulos_ar)
+
+    extrato = extrato_repasse + debitos_ap + creditos_ar + gerar_ruido(rnd)
+    extrato.sort(key=lambda linha: (linha["data"], linha["descricao"]))
+    saldo = SALDO_INICIAL
+    for linha in extrato:
+        saldo = q2(saldo + linha["valor"] if linha["tipo"] == "credito" else saldo - linha["valor"])
+        linha["saldo"] = saldo
+
+    gravar_csv("vendas_operadora.csv",
+               ["id_venda", "data_venda", "hora", "estabelecimento", "cnpj", "meio",
+                "parcelas", "valor_bruto", "status"], vendas)
+    gravar_csv("transacoes_acquirer.csv",
+               ["nsu", "id_venda", "estabelecimento", "meio", "modalidade", "bandeira",
+                "data_transacao", "data_prevista", "valor_bruto", "mdr_pct", "mdr_fee",
+                "valor_liquido", "parcelas", "status", "lote", "nsu_original"], transacoes)
+    gravar_csv("lotes_repasse.csv",
+               ["lote", "data_repasse", "estabelecimento", "modalidade", "transacoes",
+                "valor_bruto", "mdr_fee", "valor_liquido"], sorted(
+                   lotes.values(), key=lambda x: (x["data_repasse"], x["lote"])))
+    gravar_csv("extrato_bancario.csv",
+               ["data", "descricao", "documento", "tipo", "valor", "saldo"], extrato)
+    gravar_csv("contas_pagar.csv",
+               ["id_titulo", "fornecedor", "documento_fornecedor", "emissao", "vencimento",
+                "valor", "status", "data_pagamento", "lote_pagamento"], titulos_ap)
+    gravar_csv("contas_receber.csv",
+               ["id_titulo", "cliente", "emissao", "vencimento", "valor", "status",
+                "data_recebimento", "valor_recebido"], titulos_ar)
+
+    defeitos = (defeitos_vendas + defeitos_estornos + defeitos_repasse
+                + defeitos_ap + defeitos_ar)
+    with (DADOS / "defeitos_plantados.json").open("w", encoding="utf-8") as arquivo:
+        json.dump({
+            "seed": SEED,
+            "periodo": {"inicio": INICIO.isoformat(), "fim": FIM.isoformat()},
+            "defeitos": defeitos,
+        }, arquivo, ensure_ascii=False, indent=2, default=str)
+
+    por_tipo: dict[str, int] = {}
+    for defeito in defeitos:
+        por_tipo[defeito["tipo"]] = por_tipo.get(defeito["tipo"], 0) + 1
+    print(f"  defeitos plantados: {len(defeitos)}")
+    for tipo, quantidade in sorted(por_tipo.items()):
+        print(f"    {tipo}: {quantidade}")
+    print(f"  extrato: {len(extrato)} lançamentos · saldo final R$ {saldo:,.2f}".replace(",", "X")
+          .replace(".", ",").replace("X", "."))
+
+
+if __name__ == "__main__":
+    main()
