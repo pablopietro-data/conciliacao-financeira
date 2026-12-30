@@ -9,30 +9,30 @@
       "tipo": "MDR_A_FAVOR",
       "esperado": "resolvido",
       "chave": "V20261001-0013",
-      "detalhe": "MDR aplicado 2.99% contra 3.19% do contrato"
+      "detalhe": "MDR aplicado 3.29% contra 3.49% do contrato"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261002-0051",
-      "detalhe": "MDR aplicado 3.19% na modalidade pix",
+      "detalhe": "MDR aplicado 1.59% na modalidade pix",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261007-0179",
-      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito",
+      "detalhe": "MDR aplicado 4.09% na modalidade cartao_credito",
       "esperado": "excecao"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261007-0199",
-      "detalhe": "venda 58.08 x captura 64.48 no acquirer",
+      "detalhe": "venda 58.08 x captura 170.08 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261009-0289",
-      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_parcelado",
       "esperado": "excecao"
     },
     {
@@ -45,12 +45,12 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261010-0350",
-      "detalhe": "captura 75.82 contra venda 75.84"
+      "detalhe": "captura 75.86 contra venda 75.84"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261012-0397",
-      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_parcelado",
       "esperado": "excecao"
     },
     {
@@ -80,7 +80,7 @@
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261020-0657",
-      "detalhe": "venda 42.98 x captura 39.78 no acquirer",
+      "detalhe": "venda 42.98 x captura 88.88 no acquirer",
       "esperado": "excecao"
     },
     {
@@ -92,7 +92,7 @@
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261031-1044",
-      "detalhe": "venda 78.91 x captura 75.71 no acquirer",
+      "detalhe": "venda 78.91 x captura 85.31 no acquirer",
       "esperado": "excecao"
     },
     {
@@ -111,30 +111,30 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261102-1079",
-      "detalhe": "captura 59.10 contra venda 59.09"
+      "detalhe": "captura 59.08 contra venda 59.09"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261102-1089",
-      "detalhe": "venda 559.04 x captura 565.44 no acquirer",
+      "detalhe": "venda 559.04 x captura 555.84 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_A_FAVOR",
       "esperado": "resolvido",
       "chave": "V20261104-1149",
-      "detalhe": "MDR aplicado 4.09% contra 4.29% do contrato"
+      "detalhe": "MDR aplicado 4.49% contra 4.69% do contrato"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261106-1196",
-      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito",
+      "detalhe": "MDR aplicado 4.09% na modalidade cartao_credito",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261106-1198",
-      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito",
+      "detalhe": "MDR aplicado 3.79% na modalidade cartao_credito",
       "esperado": "excecao"
     },
     {
@@ -153,7 +153,7 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261111-1372",
-      "detalhe": "captura 48.19 contra venda 48.21"
+      "detalhe": "captura 48.20 contra venda 48.21"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
@@ -176,19 +176,19 @@
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261120-1672",
-      "detalhe": "venda 138.01 x captura 144.41 no acquirer",
+      "detalhe": "venda 138.01 x captura 26.01 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_A_FAVOR",
       "esperado": "resolvido",
       "chave": "V20261125-1841",
-      "detalhe": "MDR aplicado 2.99% contra 3.19% do contrato"
+      "detalhe": "MDR aplicado 3.19% contra 3.39% do contrato"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261127-1911",
-      "detalhe": "venda 186.65 x captura 187.40 no acquirer",
+      "detalhe": "venda 186.65 x captura 140.75 no acquirer",
       "esperado": "excecao"
     },
     {
@@ -218,20 +218,20 @@
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261206-2238",
-      "detalhe": "venda 257.71 x captura 211.81 no acquirer",
+      "detalhe": "venda 257.71 x captura 239.21 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261206-2243",
-      "detalhe": "venda 257.76 x captura 211.86 no acquirer",
+      "detalhe": "venda 257.76 x captura 281.76 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261214-2543",
-      "detalhe": "captura 61.58 contra venda 61.57"
+      "detalhe": "captura 61.55 contra venda 61.57"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
@@ -242,19 +242,19 @@
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261217-2665",
-      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito",
+      "detalhe": "MDR aplicado 4.09% na modalidade cartao_credito",
       "esperado": "excecao"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261218-2726",
-      "detalhe": "captura 28.32 contra venda 28.33"
+      "detalhe": "captura 28.31 contra venda 28.33"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261218-2729",
-      "detalhe": "venda 70.18 x captura 66.98 no acquirer",
+      "detalhe": "venda 70.18 x captura 94.18 no acquirer",
       "esperado": "excecao"
     },
     {
@@ -279,37 +279,37 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261221-2889",
-      "detalhe": "captura 308.39 contra venda 308.41"
+      "detalhe": "captura 308.43 contra venda 308.41"
     },
     {
       "tipo": "MDR_A_FAVOR",
       "esperado": "resolvido",
       "chave": "V20261221-2910",
-      "detalhe": "MDR aplicado 2.99% contra 3.19% do contrato"
+      "detalhe": "MDR aplicado 3.19% contra 3.39% do contrato"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261222-2927",
-      "detalhe": "captura 113.22 contra venda 113.24"
+      "detalhe": "captura 113.25 contra venda 113.24"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261222-2934",
-      "detalhe": "venda 38.97 x captura 39.72 no acquirer",
+      "detalhe": "venda 38.97 x captura 35.77 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261223-2980",
-      "detalhe": "venda 256.25 x captura 280.25 no acquirer",
+      "detalhe": "venda 256.25 x captura 257.00 no acquirer",
       "esperado": "excecao"
     },
     {
       "tipo": "MDR_A_FAVOR",
       "esperado": "resolvido",
       "chave": "V20261223-2995",
-      "detalhe": "MDR aplicado 2.99% contra 3.19% do contrato"
+      "detalhe": "MDR aplicado 3.29% contra 3.49% do contrato"
     },
     {
       "tipo": "VENDA_SEM_TRANSACAO",
@@ -320,13 +320,13 @@
     {
       "tipo": "MDR_DIVERGENTE",
       "chave": "V20261225-3065",
-      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_parcelado",
       "esperado": "excecao"
     },
     {
       "tipo": "VALOR_DIVERGENTE",
       "chave": "V20261225-3106",
-      "detalhe": "venda 76.07 x captura 57.57 no acquirer",
+      "detalhe": "venda 76.07 x captura 72.87 no acquirer",
       "esperado": "excecao"
     },
     {
@@ -339,13 +339,13 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261227-3216",
-      "detalhe": "captura 138.01 contra venda 138.03"
+      "detalhe": "captura 138.02 contra venda 138.03"
     },
     {
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261227-3225",
-      "detalhe": "captura 184.42 contra venda 184.40"
+      "detalhe": "captura 184.41 contra venda 184.40"
     },
     {
       "tipo": "VENDA_SEM_TRANSACAO",
@@ -357,623 +357,623 @@
       "tipo": "AJUSTE_CENTAVOS",
       "esperado": "conciliado",
       "chave": "V20261228-3238",
-      "detalhe": "captura 216.69 contra venda 216.70"
+      "detalhe": "captura 216.72 contra venda 216.70"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261221-9247",
+      "chave": "V20261026-9670",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261029-9469",
+      "chave": "V20261130-9920",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261019-9857",
+      "chave": "V20261109-9401",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261105-9834",
+      "chave": "V20261019-9428",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261128-9339",
+      "chave": "V20261220-9980",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261227-9107",
+      "chave": "V20261008-9319",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261128-9777",
+      "chave": "V20261212-9449",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261102-9106",
+      "chave": "V20261202-9948",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
       "esperado": "excecao"
     },
     {
       "tipo": "TRANSACAO_SEM_VENDA",
-      "chave": "V20261107-9281",
+      "chave": "V20261114-9159",
       "detalhe": "transação no acquirer sem venda correspondente no sistema",
+      "esperado": "excecao"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261002-02PXGN",
+      "detalhe": "extrato creditou 1073.03 para um lote de 1085.95",
+      "esperado": "excecao"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261005-02PXCL",
+      "detalhe": "extrato creditou 792.74 para um lote de 795.21",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261012-01BL",
+      "chave": "LOTE-20261012-01PXCL",
       "detalhe": "lote de 2026-10-12 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261029-02PX",
-      "detalhe": "lote de 2026-10-29 não apareceu no extrato",
+      "chave": "LOTE-20261014-03PXGN",
+      "detalhe": "lote de 2026-10-14 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261107-01PX",
+      "chave": "LOTE-20261107-03PXGN",
       "detalhe": "lote de 2026-11-07 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
-      "tipo": "REPASSE_VALOR_DIVERGENTE",
-      "chave": "LOTE-20261119-01CR",
-      "detalhe": "extrato creditou 1180.07 para um lote de 1191.87",
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261113-03CRGN",
+      "detalhe": "lote de 2026-11-13 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_VALOR_DIVERGENTE",
-      "chave": "LOTE-20261204-03CR",
-      "detalhe": "extrato creditou 1764.15 para um lote de 1776.41",
+      "chave": "LOTE-20261116-01BLGN",
+      "detalhe": "extrato creditou 746.88 para um lote de 752.98",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261211-01CR",
-      "detalhe": "lote de 2026-12-11 não apareceu no extrato",
+      "chave": "LOTE-20261118-03CRGN",
+      "detalhe": "lote de 2026-11-18 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_VALOR_DIVERGENTE",
-      "chave": "LOTE-20261211-03CR",
-      "detalhe": "extrato creditou 1688.10 para um lote de 1700.86",
+      "chave": "LOTE-20261128-03PXRD",
+      "detalhe": "extrato creditou 728.72 para um lote de 733.19",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261214-01BL",
-      "detalhe": "lote de 2026-12-14 não apareceu no extrato",
+      "chave": "LOTE-20261130-01CRRD",
+      "detalhe": "lote de 2026-11-30 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261218-01CP",
-      "detalhe": "lote de 2026-12-18 não apareceu no extrato",
-      "esperado": "excecao"
-    },
-    {
-      "tipo": "REPASSE_NAO_IDENTIFICADO",
-      "chave": "LOTE-20261224-03CR",
-      "detalhe": "lote de 2026-12-24 não apareceu no extrato",
+      "chave": "LOTE-20261204-02CPCL",
+      "detalhe": "lote de 2026-12-04 não apareceu no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_VALOR_DIVERGENTE",
-      "chave": "LOTE-20261226-03PX",
-      "detalhe": "extrato creditou 1808.27 para um lote de 1822.12",
-      "esperado": "excecao"
-    },
-    {
-      "tipo": "REPASSE_VALOR_DIVERGENTE",
-      "chave": "LOTE-20261228-01BL",
-      "detalhe": "extrato creditou 1928.44 para um lote de 1946.35",
+      "chave": "LOTE-20261219-03PXGN",
+      "detalhe": "extrato creditou 901.68 para um lote de 909.41",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_SEM_ORIGEM",
-      "chave": "extrato 2026-11-05",
+      "chave": "extrato 2026-12-15",
       "detalhe": "crédito de repasse no extrato sem lote correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "REPASSE_SEM_ORIGEM",
-      "chave": "extrato 2026-12-17",
+      "chave": "extrato 2026-12-22",
       "detalhe": "crédito de repasse no extrato sem lote correspondente",
       "esperado": "excecao"
     },
     {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261129-02PXGN",
+      "detalhe": "2 lotes do dia 2026-11-29 creditados num lançamento de 143.21"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261129-03PXGN",
+      "detalhe": "2 lotes do dia 2026-11-29 creditados num lançamento de 143.21"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261001-01PXGN",
+      "detalhe": "3 lotes do dia 2026-10-01 creditados num lançamento de 875.07"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261001-02PXGN",
+      "detalhe": "3 lotes do dia 2026-10-01 creditados num lançamento de 875.07"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261001-03PXGN",
+      "detalhe": "3 lotes do dia 2026-10-01 creditados num lançamento de 875.07"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261220-01PXGN",
+      "detalhe": "3 lotes do dia 2026-12-20 creditados num lançamento de 583.98"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261220-01PXRD",
+      "detalhe": "3 lotes do dia 2026-12-20 creditados num lançamento de 583.98"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261220-02PXRD",
+      "detalhe": "3 lotes do dia 2026-12-20 creditados num lançamento de 583.98"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261017-01PXGN",
+      "detalhe": "2 lotes do dia 2026-10-17 creditados num lançamento de 624.64"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261017-03PXGN",
+      "detalhe": "2 lotes do dia 2026-10-17 creditados num lançamento de 624.64"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261025-01PXGN",
+      "detalhe": "2 lotes do dia 2026-10-25 creditados num lançamento de 536.62"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261025-01PXRD",
+      "detalhe": "2 lotes do dia 2026-10-25 creditados num lançamento de 536.62"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261018-01PXRD",
+      "detalhe": "3 lotes do dia 2026-10-18 creditados num lançamento de 545.00"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261018-02PXRD",
+      "detalhe": "3 lotes do dia 2026-10-18 creditados num lançamento de 545.00"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261018-03PXRD",
+      "detalhe": "3 lotes do dia 2026-10-18 creditados num lançamento de 545.00"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261206-01PXGN",
+      "detalhe": "3 lotes do dia 2026-12-06 creditados num lançamento de 434.74"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261206-03PXGN",
+      "detalhe": "3 lotes do dia 2026-12-06 creditados num lançamento de 434.74"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261206-03PXRD",
+      "detalhe": "3 lotes do dia 2026-12-06 creditados num lançamento de 434.74"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261031-01PXGN",
+      "detalhe": "3 lotes do dia 2026-10-31 creditados num lançamento de 640.45"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261031-02PXRD",
+      "detalhe": "3 lotes do dia 2026-10-31 creditados num lançamento de 640.45"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261031-03PXGN",
+      "detalhe": "3 lotes do dia 2026-10-31 creditados num lançamento de 640.45"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261114-02PXRD",
+      "detalhe": "3 lotes do dia 2026-11-14 creditados num lançamento de 1200.85"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261114-03PXGN",
+      "detalhe": "3 lotes do dia 2026-11-14 creditados num lançamento de 1200.85"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261114-03PXRD",
+      "detalhe": "3 lotes do dia 2026-11-14 creditados num lançamento de 1200.85"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261108-03PXGN",
+      "detalhe": "2 lotes do dia 2026-11-08 creditados num lançamento de 362.31"
+    },
+    {
+      "tipo": "REPASSE_CONSOLIDADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261108-03PXRD",
+      "detalhe": "2 lotes do dia 2026-11-08 creditados num lançamento de 362.31"
+    },
+    {
+      "tipo": "REPASSE_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261122-03PXGN",
+      "detalhe": "lote de 155.85 creditado em duas partes"
+    },
+    {
+      "tipo": "REPASSE_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261030-02PXRD",
+      "detalhe": "lote de 224.53 creditado em duas partes"
+    },
+    {
+      "tipo": "REPASSE_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261225-03CPGN",
+      "detalhe": "lote de 639.83 creditado em duas partes"
+    },
+    {
+      "tipo": "REPASSE_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261211-02CPCL",
+      "detalhe": "lote de 155.74 creditado em duas partes"
+    },
+    {
+      "tipo": "REPASSE_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "LOTE-20261207-01PXGN",
+      "detalhe": "lote de 673.29 creditado em duas partes"
+    },
+    {
       "tipo": "CHARGEBACK_DEDUZIDO",
       "esperado": "resolvido",
-      "chave": "V20261006-0165",
+      "chave": "V20261223-2968",
       "detalhe": "chargeback descontado dentro do repasse do lote, sem débito separado"
     },
     {
       "tipo": "CHARGEBACK_DEDUZIDO",
       "esperado": "resolvido",
-      "chave": "V20261010-0311",
+      "chave": "V20261030-0992",
       "detalhe": "chargeback descontado dentro do repasse do lote, sem débito separado"
     },
     {
       "tipo": "ESTORNO_NAO_REPASSADO",
-      "chave": "V20261225-3109",
+      "chave": "V20261224-3012",
       "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "ESTORNO_NAO_REPASSADO",
-      "chave": "V20261010-0327",
+      "chave": "V20261127-1936",
       "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato",
       "esperado": "excecao"
     },
     {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261031-02PX",
-      "detalhe": "2 lotes do dia 2026-10-31 creditados num lançamento de 685.30"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261031-03PX",
-      "detalhe": "2 lotes do dia 2026-10-31 creditados num lançamento de 685.30"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261007-01PX",
-      "detalhe": "3 lotes do dia 2026-10-07 creditados num lançamento de 1174.00"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261007-02PX",
-      "detalhe": "3 lotes do dia 2026-10-07 creditados num lançamento de 1174.00"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261007-03DB",
-      "detalhe": "3 lotes do dia 2026-10-07 creditados num lançamento de 1174.00"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261114-01PX",
-      "detalhe": "2 lotes do dia 2026-11-14 creditados num lançamento de 1108.26"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261114-02PX",
-      "detalhe": "2 lotes do dia 2026-11-14 creditados num lançamento de 1108.26"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261017-01PX",
-      "detalhe": "3 lotes do dia 2026-10-17 creditados num lançamento de 2027.69"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261017-02PX",
-      "detalhe": "3 lotes do dia 2026-10-17 creditados num lançamento de 2027.69"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261017-03PX",
-      "detalhe": "3 lotes do dia 2026-10-17 creditados num lançamento de 2027.69"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261219-01PX",
-      "detalhe": "3 lotes do dia 2026-12-19 creditados num lançamento de 3981.31"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261219-02PX",
-      "detalhe": "3 lotes do dia 2026-12-19 creditados num lançamento de 3981.31"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261219-03PX",
-      "detalhe": "3 lotes do dia 2026-12-19 creditados num lançamento de 3981.31"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261128-01PX",
-      "detalhe": "3 lotes do dia 2026-11-28 creditados num lançamento de 2452.83"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261128-02PX",
-      "detalhe": "3 lotes do dia 2026-11-28 creditados num lançamento de 2452.83"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261128-03PX",
-      "detalhe": "3 lotes do dia 2026-11-28 creditados num lançamento de 2452.83"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261105-01BL",
-      "detalhe": "3 lotes do dia 2026-11-05 creditados num lançamento de 886.96"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261105-01DB",
-      "detalhe": "3 lotes do dia 2026-11-05 creditados num lançamento de 886.96"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261105-03PX",
-      "detalhe": "3 lotes do dia 2026-11-05 creditados num lançamento de 886.96"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261011-01PX",
-      "detalhe": "2 lotes do dia 2026-10-11 creditados num lançamento de 357.38"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261011-03PX",
-      "detalhe": "2 lotes do dia 2026-10-11 creditados num lançamento de 357.38"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261213-01PX",
-      "detalhe": "2 lotes do dia 2026-12-13 creditados num lançamento de 591.39"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261213-03PX",
-      "detalhe": "2 lotes do dia 2026-12-13 creditados num lançamento de 591.39"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261115-01PX",
-      "detalhe": "3 lotes do dia 2026-11-15 creditados num lançamento de 1136.91"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261115-02PX",
-      "detalhe": "3 lotes do dia 2026-11-15 creditados num lançamento de 1136.91"
-    },
-    {
-      "tipo": "REPASSE_CONSOLIDADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261115-03PX",
-      "detalhe": "3 lotes do dia 2026-11-15 creditados num lançamento de 1136.91"
-    },
-    {
-      "tipo": "REPASSE_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261209-01CR",
-      "detalhe": "lote de 287.96 creditado em duas partes"
-    },
-    {
-      "tipo": "REPASSE_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261224-01CR",
-      "detalhe": "lote de 84.82 creditado em duas partes"
-    },
-    {
-      "tipo": "REPASSE_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261214-03CR",
-      "detalhe": "lote de 903.88 creditado em duas partes"
-    },
-    {
-      "tipo": "REPASSE_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261030-02PX",
-      "detalhe": "lote de 790.15 creditado em duas partes"
-    },
-    {
-      "tipo": "REPASSE_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "LOTE-20261220-03PX",
-      "detalhe": "lote de 672.18 creditado em duas partes"
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261223-3000",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato",
+      "esperado": "excecao"
     },
     {
       "tipo": "PAGAMENTO_SEM_EXTRATO",
-      "chave": "AP-2026-0163",
+      "chave": "AP-2026-0065",
       "detalhe": "título marcado como pago no ERP sem débito no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "PAGAMENTO_SEM_EXTRATO",
-      "chave": "AP-2026-0047",
+      "chave": "AP-2026-0069",
       "detalhe": "título marcado como pago no ERP sem débito no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "PAGAMENTO_SEM_EXTRATO",
-      "chave": "AP-2026-0134",
+      "chave": "AP-2026-0046",
       "detalhe": "título marcado como pago no ERP sem débito no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "LOTE_DIVERGENTE",
       "chave": "4471",
-      "detalhe": "lote de pagamento saiu com valor diferente da soma dos títulos (97006.02)",
+      "detalhe": "lote de pagamento saiu com valor diferente da soma dos títulos (60611.87)",
       "esperado": "excecao"
     },
     {
       "tipo": "PAGAMENTO_SEM_TITULO",
-      "chave": "extrato 2026-11-12",
+      "chave": "extrato 2026-12-26",
       "detalhe": "débito no extrato sem título a pagar correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "PAGAMENTO_SEM_TITULO",
-      "chave": "extrato 2026-10-19",
+      "chave": "extrato 2026-10-11",
       "detalhe": "débito no extrato sem título a pagar correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_EXTRATO",
-      "chave": "AR-2026-0186",
+      "chave": "AR-2026-0259",
       "detalhe": "título baixado no ERP sem crédito no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_EXTRATO",
-      "chave": "AR-2026-0227",
+      "chave": "AR-2026-0174",
       "detalhe": "título baixado no ERP sem crédito no extrato",
       "esperado": "excecao"
     },
     {
       "tipo": "BAIXA_PARCIAL",
-      "chave": "AR-2026-0214",
-      "detalhe": "título de 1890.43 recebido parcialmente (1134.26)",
+      "chave": "AR-2026-0193",
+      "detalhe": "título de 939.84 recebido parcialmente (563.90)",
       "esperado": "excecao"
     },
     {
       "tipo": "BAIXA_PARCIAL",
-      "chave": "AR-2026-0018",
-      "detalhe": "título de 825.23 recebido parcialmente (495.14)",
+      "chave": "AR-2026-0176",
+      "detalhe": "título de 549.58 recebido parcialmente (329.75)",
       "esperado": "excecao"
     },
     {
       "tipo": "BAIXA_PARCIAL",
-      "chave": "AR-2026-0083",
-      "detalhe": "título de 486.13 recebido parcialmente (291.68)",
+      "chave": "AR-2026-0086",
+      "detalhe": "título de 567.89 recebido parcialmente (340.73)",
       "esperado": "excecao"
     },
     {
       "tipo": "BAIXA_PARCIAL",
-      "chave": "AR-2026-0248",
-      "detalhe": "título de 1204.69 recebido parcialmente (722.81)",
+      "chave": "AR-2026-0004",
+      "detalhe": "título de 1088.75 recebido parcialmente (653.25)",
       "esperado": "excecao"
     },
     {
       "tipo": "BAIXA_PARCIAL",
-      "chave": "AR-2026-0112",
-      "detalhe": "título de 2148.23 recebido parcialmente (1288.94)",
+      "chave": "AR-2026-0085",
+      "detalhe": "título de 284.78 recebido parcialmente (170.87)",
       "esperado": "excecao"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0246",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 2337.76"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0234",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 2337.76"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0102",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 3110.96"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0244",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 3110.96"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0060",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 3110.96"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0210",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1265.27"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0055",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1265.27"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
       "chave": "AR-2026-0053",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1430.63"
+      "detalhe": "2 títulos do cliente quitados num crédito único de 878.93"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0099",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1430.63"
+      "chave": "AR-2026-0047",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 878.93"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0198",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 5400.42"
+      "chave": "AR-2026-0249",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1734.55"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0206",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 5400.42"
+      "chave": "AR-2026-0230",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1734.55"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0008",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 5400.42"
+      "chave": "AR-2026-0075",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 559.46"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0082",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1754.08"
+      "chave": "AR-2026-0240",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 559.46"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0218",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1754.08"
+      "chave": "AR-2026-0090",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 4398.33"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0203",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 3937.71"
+      "chave": "AR-2026-0104",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 4398.33"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0067",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 3937.71"
+      "chave": "AR-2026-0043",
+      "detalhe": "3 títulos do cliente quitados num crédito único de 4398.33"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0256",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 1166.92"
+      "chave": "AR-2026-0046",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1616.50"
     },
     {
       "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0124",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 1166.92"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0176",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 1166.92"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0241",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1950.62"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0139",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1950.62"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0219",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 3688.76"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0144",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 3688.76"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0190",
-      "detalhe": "3 títulos do cliente quitados num crédito único de 3688.76"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0158",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 9405.38"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0233",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 9405.38"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0130",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1162.27"
-    },
-    {
-      "tipo": "RECEBIMENTO_AGRUPADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0220",
-      "detalhe": "2 títulos do cliente quitados num crédito único de 1162.27"
-    },
-    {
-      "tipo": "RECEBIMENTO_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0151",
-      "detalhe": "título de 559.26 recebido em duas parcelas"
-    },
-    {
-      "tipo": "RECEBIMENTO_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0192",
-      "detalhe": "título de 1478.64 recebido em duas parcelas"
-    },
-    {
-      "tipo": "RECEBIMENTO_FRACIONADO",
-      "esperado": "resolvido",
-      "chave": "AR-2026-0142",
-      "detalhe": "título de 1253.21 recebido em duas parcelas"
-    },
-    {
-      "tipo": "RECEBIMENTO_FRACIONADO",
       "esperado": "resolvido",
       "chave": "AR-2026-0188",
-      "detalhe": "título de 375.28 recebido em duas parcelas"
+      "detalhe": "2 títulos do cliente quitados num crédito único de 1616.50"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0155",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 3172.17"
+    },
+    {
+      "tipo": "RECEBIMENTO_AGRUPADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0162",
+      "detalhe": "2 títulos do cliente quitados num crédito único de 3172.17"
     },
     {
       "tipo": "RECEBIMENTO_FRACIONADO",
       "esperado": "resolvido",
-      "chave": "AR-2026-0123",
-      "detalhe": "título de 3205.91 recebido em duas parcelas"
+      "chave": "AR-2026-0201",
+      "detalhe": "título de 1852.52 recebido em duas parcelas"
+    },
+    {
+      "tipo": "RECEBIMENTO_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0061",
+      "detalhe": "título de 127.02 recebido em duas parcelas"
+    },
+    {
+      "tipo": "RECEBIMENTO_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0039",
+      "detalhe": "título de 1453.98 recebido em duas parcelas"
+    },
+    {
+      "tipo": "RECEBIMENTO_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0207",
+      "detalhe": "título de 915.90 recebido em duas parcelas"
+    },
+    {
+      "tipo": "RECEBIMENTO_FRACIONADO",
+      "esperado": "resolvido",
+      "chave": "AR-2026-0084",
+      "detalhe": "título de 778.51 recebido em duas parcelas"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-12-19",
+      "chave": "extrato 2026-11-25",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-11-19",
+      "chave": "extrato 2026-10-11",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-12-18",
+      "chave": "extrato 2026-12-24",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-10-30",
+      "chave": "extrato 2026-10-16",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-11-05",
+      "chave": "extrato 2026-12-22",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     },
     {
       "tipo": "RECEBIMENTO_SEM_TITULO",
-      "chave": "extrato 2026-11-06",
+      "chave": "extrato 2026-10-31",
       "detalhe": "crédito no extrato sem título a receber correspondente",
       "esperado": "excecao"
     }
