@@ -1,0 +1,429 @@
+{
+  "seed": 20261229,
+  "periodo": {
+    "inicio": "2026-10-01",
+    "fim": "2026-12-28"
+  },
+  "defeitos": [
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261002-0051",
+      "detalhe": "MDR aplicado 3.19% na modalidade pix"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261007-0179",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261007-0199",
+      "detalhe": "venda 58.08 x captura 64.48 no acquirer"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261009-0289",
+      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261012-0397",
+      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado"
+    },
+    {
+      "tipo": "DUPLICIDADE",
+      "chave": "V20261014-0448",
+      "detalhe": "venda processada duas vezes pelo acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261016-0499",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261016-0521",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261020-0657",
+      "detalhe": "venda 42.98 x captura 49.38 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261020-0671",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261031-1044",
+      "detalhe": "venda 78.91 x captura 60.41 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261031-1057",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261101-1059",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261102-1089",
+      "detalhe": "venda 559.04 x captura 447.04 no acquirer"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261106-1196",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261106-1198",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito"
+    },
+    {
+      "tipo": "DUPLICIDADE",
+      "chave": "V20261111-1366",
+      "detalhe": "venda processada duas vezes pelo acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261116-1557",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261118-1610",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261120-1672",
+      "detalhe": "venda 138.01 x captura 26.01 no acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261127-1911",
+      "detalhe": "venda 186.65 x captura 168.15 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261127-1915",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261202-2064",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261205-2222",
+      "detalhe": "venda 57.73 x captura 39.23 no acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261206-2238",
+      "detalhe": "venda 257.71 x captura 264.11 no acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261206-2243",
+      "detalhe": "venda 257.76 x captura 211.86 no acquirer"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261217-2665",
+      "detalhe": "MDR aplicado 4.89% na modalidade cartao_credito"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261218-2729",
+      "detalhe": "venda 70.18 x captura 76.58 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261219-2824",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "DUPLICIDADE",
+      "chave": "V20261220-2855",
+      "detalhe": "venda processada duas vezes pelo acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261222-2934",
+      "detalhe": "venda 38.97 x captura 39.72 no acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261223-2980",
+      "detalhe": "venda 256.25 x captura 255.35 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261224-3020",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "MDR_DIVERGENTE",
+      "chave": "V20261225-3065",
+      "detalhe": "MDR aplicado 6.99% na modalidade cartao_parcelado"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261225-3106",
+      "detalhe": "venda 76.07 x captura 100.07 no acquirer"
+    },
+    {
+      "tipo": "VALOR_DIVERGENTE",
+      "chave": "V20261226-3171",
+      "detalhe": "venda 66.14 x captura 62.94 no acquirer"
+    },
+    {
+      "tipo": "VENDA_SEM_TRANSACAO",
+      "chave": "V20261228-3229",
+      "detalhe": "venda aprovada no sistema, sem transação no arquivo do acquirer"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261101-9622",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261112-9915",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261009-9742",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261211-9144",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261202-9433",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261106-9469",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261019-9857",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261105-9834",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "TRANSACAO_SEM_VENDA",
+      "chave": "V20261128-9339",
+      "detalhe": "transação no acquirer sem venda correspondente no sistema"
+    },
+    {
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261224-3013",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato"
+    },
+    {
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261029-0950",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato"
+    },
+    {
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261011-0354",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato"
+    },
+    {
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261222-2942",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato"
+    },
+    {
+      "tipo": "ESTORNO_NAO_REPASSADO",
+      "chave": "V20261023-0777",
+      "detalhe": "estorno registrado no acquirer sem débito correspondente no extrato"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261005-03BL",
+      "detalhe": "lote de 2026-10-05 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261009-01PX",
+      "detalhe": "lote de 2026-10-09 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261014-03PX",
+      "detalhe": "extrato creditou 1100.05 para um lote de 1105.80"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261023-02PX",
+      "detalhe": "lote de 2026-10-23 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261029-01BL",
+      "detalhe": "lote de 2026-10-29 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261107-03PX",
+      "detalhe": "extrato creditou 1339.59 para um lote de 1351.62"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261127-01CP",
+      "detalhe": "lote de 2026-11-27 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261127-03PX",
+      "detalhe": "lote de 2026-11-27 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261215-03PX",
+      "detalhe": "extrato creditou 1086.08 para um lote de 1094.95"
+    },
+    {
+      "tipo": "REPASSE_NAO_IDENTIFICADO",
+      "chave": "LOTE-20261218-01CR",
+      "detalhe": "lote de 2026-12-18 não apareceu no extrato"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261221-03DB",
+      "detalhe": "extrato creditou 1112.39 para um lote de 1117.98"
+    },
+    {
+      "tipo": "REPASSE_VALOR_DIVERGENTE",
+      "chave": "LOTE-20261225-01CR",
+      "detalhe": "extrato creditou 1041.45 para um lote de 1054.10"
+    },
+    {
+      "tipo": "REPASSE_SEM_ORIGEM",
+      "chave": "extrato 2026-11-21",
+      "detalhe": "crédito de repasse no extrato sem lote correspondente"
+    },
+    {
+      "tipo": "REPASSE_SEM_ORIGEM",
+      "chave": "extrato 2026-12-02",
+      "detalhe": "crédito de repasse no extrato sem lote correspondente"
+    },
+    {
+      "tipo": "PAGAMENTO_SEM_EXTRATO",
+      "chave": "AP-2026-0065",
+      "detalhe": "título marcado como pago no ERP sem débito no extrato"
+    },
+    {
+      "tipo": "PAGAMENTO_SEM_EXTRATO",
+      "chave": "AP-2026-0107",
+      "detalhe": "título marcado como pago no ERP sem débito no extrato"
+    },
+    {
+      "tipo": "PAGAMENTO_SEM_EXTRATO",
+      "chave": "AP-2026-0078",
+      "detalhe": "título marcado como pago no ERP sem débito no extrato"
+    },
+    {
+      "tipo": "LOTE_DIVERGENTE",
+      "chave": "4471",
+      "detalhe": "lote de pagamento saiu com valor diferente da soma dos títulos (69976.69)"
+    },
+    {
+      "tipo": "PAGAMENTO_SEM_TITULO",
+      "chave": "extrato 2026-11-30",
+      "detalhe": "débito no extrato sem título a pagar correspondente"
+    },
+    {
+      "tipo": "PAGAMENTO_SEM_TITULO",
+      "chave": "extrato 2026-11-13",
+      "detalhe": "débito no extrato sem título a pagar correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_EXTRATO",
+      "chave": "AR-2026-0092",
+      "detalhe": "título baixado no ERP sem crédito no extrato"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_EXTRATO",
+      "chave": "AR-2026-0095",
+      "detalhe": "título baixado no ERP sem crédito no extrato"
+    },
+    {
+      "tipo": "BAIXA_PARCIAL",
+      "chave": "AR-2026-0219",
+      "detalhe": "título de 1587.70 recebido parcialmente (952.62)"
+    },
+    {
+      "tipo": "BAIXA_PARCIAL",
+      "chave": "AR-2026-0214",
+      "detalhe": "título de 2193.34 recebido parcialmente (1316.00)"
+    },
+    {
+      "tipo": "BAIXA_PARCIAL",
+      "chave": "AR-2026-0260",
+      "detalhe": "título de 7147.15 recebido parcialmente (4288.29)"
+    },
+    {
+      "tipo": "BAIXA_PARCIAL",
+      "chave": "AR-2026-0071",
+      "detalhe": "título de 139.73 recebido parcialmente (83.84)"
+    },
+    {
+      "tipo": "BAIXA_PARCIAL",
+      "chave": "AR-2026-0043",
+      "detalhe": "título de 982.78 recebido parcialmente (589.67)"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-10-26",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-12-09",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-11-23",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-11-08",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-12-07",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    },
+    {
+      "tipo": "RECEBIMENTO_SEM_TITULO",
+      "chave": "extrato 2026-10-27",
+      "detalhe": "crédito no extrato sem título a receber correspondente"
+    }
+  ]
+}
