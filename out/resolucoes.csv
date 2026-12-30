@@ -1,0 +1,68 @@
+tipo,fase,chave,data,valor_esperado,valor_encontrado,regra,partes,observacao
+CHARGEBACK_DEDUZIDO,chargeback,577978259,2026-10-26,130.66,130.66,descontado_no_repasse,,descontado no crédito de 26/10 (R$ 130.66)
+CHARGEBACK_DEDUZIDO,chargeback,159325956,2026-10-30,585.83,585.83,descontado_no_repasse,,descontado no crédito de 30/10 (R$ 585.83)
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0256,2026-10-26,339.00,1166.92,soma_dos_titulos_no_credito,AR-2026-0124|AR-2026-0256|AR-2026-0176,um crédito de R$ 1166.92 quitou 3 títulos de Cliente 016
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0139,2026-10-28,749.77,1950.62,soma_dos_titulos_no_credito,AR-2026-0241|AR-2026-0139,um crédito de R$ 1950.62 quitou 2 títulos de Cliente 090
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0233,2026-10-28,7212.04,9405.38,soma_dos_titulos_no_credito,AR-2026-0233|AR-2026-0158,um crédito de R$ 9405.38 quitou 2 títulos de Cliente 129
+RECEBIMENTO_FRACIONADO,contas_receber,AR-2026-0188,2026-11-08,375.28,375.28,soma_das_parcelas_no_titulo,14/11 R$ 206.40|16/11 R$ 168.88,recebido em 2 créditos que somam R$ 375.28
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0099,2026-11-09,725.73,1430.63,soma_dos_titulos_no_credito,AR-2026-0099|AR-2026-0053,um crédito de R$ 1430.63 quitou 2 títulos de Cliente 023
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0053,2026-11-11,704.90,1430.63,soma_dos_titulos_no_credito,AR-2026-0099|AR-2026-0053,um crédito de R$ 1430.63 quitou 2 títulos de Cliente 023
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0176,2026-11-14,206.68,1166.92,soma_dos_titulos_no_credito,AR-2026-0124|AR-2026-0256|AR-2026-0176,um crédito de R$ 1166.92 quitou 3 títulos de Cliente 016
+RECEBIMENTO_FRACIONADO,contas_receber,AR-2026-0151,2026-11-16,559.26,559.26,soma_das_parcelas_no_titulo,16/11 R$ 307.59|20/11 R$ 251.67,recebido em 2 créditos que somam R$ 559.26
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0008,2026-11-21,457.27,5400.42,soma_dos_titulos_no_credito,AR-2026-0206|AR-2026-0198|AR-2026-0008,um crédito de R$ 5400.42 quitou 3 títulos de Cliente 142
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0124,2026-11-23,621.24,1166.92,soma_dos_titulos_no_credito,AR-2026-0124|AR-2026-0256|AR-2026-0176,um crédito de R$ 1166.92 quitou 3 títulos de Cliente 016
+RECEBIMENTO_FRACIONADO,contas_receber,AR-2026-0123,2026-11-24,3205.91,3205.91,soma_das_parcelas_no_titulo,23/11 R$ 1763.25|27/11 R$ 1442.66,recebido em 2 créditos que somam R$ 3205.91
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0241,2026-11-24,1200.85,1950.62,soma_dos_titulos_no_credito,AR-2026-0241|AR-2026-0139,um crédito de R$ 1950.62 quitou 2 títulos de Cliente 090
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0203,2026-11-26,3059.48,3937.71,soma_dos_titulos_no_credito,AR-2026-0203|AR-2026-0067,um crédito de R$ 3937.71 quitou 2 títulos de Cliente 066
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0206,2026-11-30,3191.36,5400.42,soma_dos_titulos_no_credito,AR-2026-0206|AR-2026-0198|AR-2026-0008,um crédito de R$ 5400.42 quitou 3 títulos de Cliente 142
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0220,2026-12-06,429.15,1162.27,soma_dos_titulos_no_credito,AR-2026-0130|AR-2026-0220,um crédito de R$ 1162.27 quitou 2 títulos de Cliente 038
+RECEBIMENTO_FRACIONADO,contas_receber,AR-2026-0192,2026-12-08,1478.64,1478.64,soma_das_parcelas_no_titulo,08/12 R$ 813.25|09/12 R$ 665.39,recebido em 2 créditos que somam R$ 1478.64
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0067,2026-12-11,878.23,3937.71,soma_dos_titulos_no_credito,AR-2026-0203|AR-2026-0067,um crédito de R$ 3937.71 quitou 2 títulos de Cliente 066
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0219,2026-12-12,1136.72,3688.76,soma_dos_titulos_no_credito,AR-2026-0144|AR-2026-0219|AR-2026-0190,um crédito de R$ 3688.76 quitou 3 títulos de Cliente 154
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0198,2026-12-15,1751.79,5400.42,soma_dos_titulos_no_credito,AR-2026-0206|AR-2026-0198|AR-2026-0008,um crédito de R$ 5400.42 quitou 3 títulos de Cliente 142
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0190,2026-12-16,948.26,3688.76,soma_dos_titulos_no_credito,AR-2026-0144|AR-2026-0219|AR-2026-0190,um crédito de R$ 3688.76 quitou 3 títulos de Cliente 154
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0158,2026-12-19,2193.34,9405.38,soma_dos_titulos_no_credito,AR-2026-0233|AR-2026-0158,um crédito de R$ 9405.38 quitou 2 títulos de Cliente 129
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0082,2026-12-20,471.24,1754.08,soma_dos_titulos_no_credito,AR-2026-0218|AR-2026-0082,um crédito de R$ 1754.08 quitou 2 títulos de Cliente 174
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0144,2026-12-22,1603.78,3688.76,soma_dos_titulos_no_credito,AR-2026-0144|AR-2026-0219|AR-2026-0190,um crédito de R$ 3688.76 quitou 3 títulos de Cliente 154
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0218,2026-12-23,1282.84,1754.08,soma_dos_titulos_no_credito,AR-2026-0218|AR-2026-0082,um crédito de R$ 1754.08 quitou 2 títulos de Cliente 174
+RECEBIMENTO_AGRUPADO,contas_receber,AR-2026-0130,2026-12-23,733.12,1162.27,soma_dos_titulos_no_credito,AR-2026-0130|AR-2026-0220,um crédito de R$ 1162.27 quitou 2 títulos de Cliente 038
+RECEBIMENTO_FRACIONADO,contas_receber,AR-2026-0142,2026-12-26,1253.21,1253.21,soma_das_parcelas_no_titulo,26/12 R$ 689.27|27/12 R$ 563.94,recebido em 2 créditos que somam R$ 1253.21
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261007-02PX,2026-10-07,633.40,1174.00,soma_dos_lotes_no_credito,LOTE-20261007-02PX|LOTE-20261007-01PX|LOTE-20261007-03DB,crédito único de R$ 1174.00 cobre 3 lotes de 07/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261007-01PX,2026-10-07,332.27,1174.00,soma_dos_lotes_no_credito,LOTE-20261007-02PX|LOTE-20261007-01PX|LOTE-20261007-03DB,crédito único de R$ 1174.00 cobre 3 lotes de 07/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261007-03DB,2026-10-07,208.33,1174.00,soma_dos_lotes_no_credito,LOTE-20261007-02PX|LOTE-20261007-01PX|LOTE-20261007-03DB,crédito único de R$ 1174.00 cobre 3 lotes de 07/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261011-01PX,2026-10-11,179.05,357.38,soma_dos_lotes_no_credito,LOTE-20261011-01PX|LOTE-20261011-03PX,crédito único de R$ 357.38 cobre 2 lotes de 11/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261011-03PX,2026-10-11,178.33,357.38,soma_dos_lotes_no_credito,LOTE-20261011-01PX|LOTE-20261011-03PX,crédito único de R$ 357.38 cobre 2 lotes de 11/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261017-03PX,2026-10-17,1207.44,2027.69,soma_dos_lotes_no_credito,LOTE-20261017-03PX|LOTE-20261017-01PX|LOTE-20261017-02PX,crédito único de R$ 2027.69 cobre 3 lotes de 17/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261017-01PX,2026-10-17,508.74,2027.69,soma_dos_lotes_no_credito,LOTE-20261017-03PX|LOTE-20261017-01PX|LOTE-20261017-02PX,crédito único de R$ 2027.69 cobre 3 lotes de 17/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261017-02PX,2026-10-17,311.51,2027.69,soma_dos_lotes_no_credito,LOTE-20261017-03PX|LOTE-20261017-01PX|LOTE-20261017-02PX,crédito único de R$ 2027.69 cobre 3 lotes de 17/10
+REPASSE_COM_CHARGEBACK,repasse_extrato,LOTE-20261026-01DB,2026-10-26,339.51,208.85,credito_liquido_de_chargeback,chargeback 577978259,crédito veio R$ 130.66 menor pelo chargeback de 26/10
+REPASSE_COM_CHARGEBACK,repasse_extrato,LOTE-20261030-01PX,2026-10-30,743.84,158.01,credito_liquido_de_chargeback,chargeback 159325956,crédito veio R$ 585.83 menor pelo chargeback de 30/10
+REPASSE_FRACIONADO,repasse_extrato,LOTE-20261030-02PX,2026-10-30,790.15,790.15,soma_das_partes_no_lote,30/10 R$ 474.09|31/10 R$ 316.06,lote caiu em 2 créditos que somam R$ 790.15
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261031-03PX,2026-10-31,458.02,685.30,soma_dos_lotes_no_credito,LOTE-20261031-03PX|LOTE-20261031-02PX,crédito único de R$ 685.30 cobre 2 lotes de 31/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261031-02PX,2026-10-31,227.28,685.30,soma_dos_lotes_no_credito,LOTE-20261031-03PX|LOTE-20261031-02PX,crédito único de R$ 685.30 cobre 2 lotes de 31/10
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261105-01DB,2026-11-05,430.81,886.96,soma_dos_lotes_no_credito,LOTE-20261105-01DB|LOTE-20261105-03PX|LOTE-20261105-01BL,crédito único de R$ 886.96 cobre 3 lotes de 05/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261105-03PX,2026-11-05,290.30,886.96,soma_dos_lotes_no_credito,LOTE-20261105-01DB|LOTE-20261105-03PX|LOTE-20261105-01BL,crédito único de R$ 886.96 cobre 3 lotes de 05/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261105-01BL,2026-11-05,165.85,886.96,soma_dos_lotes_no_credito,LOTE-20261105-01DB|LOTE-20261105-03PX|LOTE-20261105-01BL,crédito único de R$ 886.96 cobre 3 lotes de 05/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261114-02PX,2026-11-14,592.41,1108.26,soma_dos_lotes_no_credito,LOTE-20261114-02PX|LOTE-20261114-01PX,crédito único de R$ 1108.26 cobre 2 lotes de 14/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261114-01PX,2026-11-14,515.85,1108.26,soma_dos_lotes_no_credito,LOTE-20261114-02PX|LOTE-20261114-01PX,crédito único de R$ 1108.26 cobre 2 lotes de 14/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261115-02PX,2026-11-15,569.94,1136.91,soma_dos_lotes_no_credito,LOTE-20261115-02PX|LOTE-20261115-03PX|LOTE-20261115-01PX,crédito único de R$ 1136.91 cobre 3 lotes de 15/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261115-03PX,2026-11-15,459.09,1136.91,soma_dos_lotes_no_credito,LOTE-20261115-02PX|LOTE-20261115-03PX|LOTE-20261115-01PX,crédito único de R$ 1136.91 cobre 3 lotes de 15/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261115-01PX,2026-11-15,107.88,1136.91,soma_dos_lotes_no_credito,LOTE-20261115-02PX|LOTE-20261115-03PX|LOTE-20261115-01PX,crédito único de R$ 1136.91 cobre 3 lotes de 15/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261128-03PX,2026-11-28,1344.32,2452.83,soma_dos_lotes_no_credito,LOTE-20261128-03PX|LOTE-20261128-02PX|LOTE-20261128-01PX,crédito único de R$ 2452.83 cobre 3 lotes de 28/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261128-02PX,2026-11-28,944.47,2452.83,soma_dos_lotes_no_credito,LOTE-20261128-03PX|LOTE-20261128-02PX|LOTE-20261128-01PX,crédito único de R$ 2452.83 cobre 3 lotes de 28/11
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261128-01PX,2026-11-28,164.04,2452.83,soma_dos_lotes_no_credito,LOTE-20261128-03PX|LOTE-20261128-02PX|LOTE-20261128-01PX,crédito único de R$ 2452.83 cobre 3 lotes de 28/11
+REPASSE_FRACIONADO,repasse_extrato,LOTE-20261209-01CR,2026-12-09,287.96,287.96,soma_das_partes_no_lote,09/12 R$ 172.78|11/12 R$ 115.18,lote caiu em 2 créditos que somam R$ 287.96
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261213-03PX,2026-12-13,379.39,591.39,soma_dos_lotes_no_credito,LOTE-20261213-03PX|LOTE-20261213-01PX,crédito único de R$ 591.39 cobre 2 lotes de 13/12
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261213-01PX,2026-12-13,212.00,591.39,soma_dos_lotes_no_credito,LOTE-20261213-03PX|LOTE-20261213-01PX,crédito único de R$ 591.39 cobre 2 lotes de 13/12
+REPASSE_FRACIONADO,repasse_extrato,LOTE-20261214-03CR,2026-12-14,903.88,903.88,soma_das_partes_no_lote,14/12 R$ 542.33|16/12 R$ 361.55,lote caiu em 2 créditos que somam R$ 903.88
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261219-03PX,2026-12-19,2029.73,3981.31,soma_dos_lotes_no_credito,LOTE-20261219-03PX|LOTE-20261219-02PX|LOTE-20261219-01PX,crédito único de R$ 3981.31 cobre 3 lotes de 19/12
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261219-02PX,2026-12-19,1251.99,3981.31,soma_dos_lotes_no_credito,LOTE-20261219-03PX|LOTE-20261219-02PX|LOTE-20261219-01PX,crédito único de R$ 3981.31 cobre 3 lotes de 19/12
+REPASSE_CONSOLIDADO,repasse_extrato,LOTE-20261219-01PX,2026-12-19,699.59,3981.31,soma_dos_lotes_no_credito,LOTE-20261219-03PX|LOTE-20261219-02PX|LOTE-20261219-01PX,crédito único de R$ 3981.31 cobre 3 lotes de 19/12
+REPASSE_FRACIONADO,repasse_extrato,LOTE-20261220-03PX,2026-12-20,672.18,672.18,soma_das_partes_no_lote,20/12 R$ 403.31|21/12 R$ 268.87,lote caiu em 2 créditos que somam R$ 672.18
+REPASSE_FRACIONADO,repasse_extrato,LOTE-20261224-01CR,2026-12-24,84.82,84.82,soma_das_partes_no_lote,24/12 R$ 50.89|26/12 R$ 33.93,lote caiu em 2 créditos que somam R$ 84.82
+MDR_A_FAVOR,venda_acquirer,V20261001-0013,2026-10-01,306.37,306.37,mdr_abaixo_do_contrato,631513402,MDR cobrado R$ 9.16 contra R$ 9.77 do contrato: a favor do caixa
+MDR_A_FAVOR,venda_acquirer,V20261017-0566,2026-10-17,373.74,373.74,mdr_abaixo_do_contrato,660557072,MDR cobrado R$ 11.17 contra R$ 11.92 do contrato: a favor do caixa
+MDR_A_FAVOR,venda_acquirer,V20261104-1149,2026-11-04,376.57,376.57,mdr_abaixo_do_contrato,463080953,MDR cobrado R$ 15.40 contra R$ 16.15 do contrato: a favor do caixa
+MDR_A_FAVOR,venda_acquirer,V20261125-1841,2026-11-25,348.90,348.90,mdr_abaixo_do_contrato,570819828,MDR cobrado R$ 10.43 contra R$ 11.13 do contrato: a favor do caixa
+MDR_A_FAVOR,venda_acquirer,V20261221-2910,2026-12-21,303.07,303.07,mdr_abaixo_do_contrato,641315167,MDR cobrado R$ 9.06 contra R$ 9.67 do contrato: a favor do caixa
+MDR_A_FAVOR,venda_acquirer,V20261223-2995,2026-12-23,379.16,379.16,mdr_abaixo_do_contrato,734249715,MDR cobrado R$ 11.34 contra R$ 12.10 do contrato: a favor do caixa

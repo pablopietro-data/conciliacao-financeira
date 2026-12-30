@@ -1,0 +1,17 @@
+fase,chave,data,valor_esperado,valor_encontrado,residuo,regra
+venda_acquirer,V20261010-0327,2026-10-10,168.59,168.61,0.02,tolerancia_centavos
+venda_acquirer,V20261010-0350,2026-10-10,75.84,75.82,-0.02,tolerancia_centavos
+venda_acquirer,V20261102-1079,2026-11-02,59.09,59.10,0.01,tolerancia_centavos
+venda_acquirer,V20261106-1206,2026-11-06,46.16,46.17,0.01,tolerancia_centavos
+venda_acquirer,V20261111-1372,2026-11-11,48.21,48.19,-0.02,tolerancia_centavos
+venda_acquirer,V20261112-1415,2026-11-12,101.62,101.63,0.01,tolerancia_centavos
+venda_acquirer,V20261129-1996,2026-11-29,114.79,114.80,0.01,tolerancia_centavos
+venda_acquirer,V20261214-2543,2026-12-14,61.57,61.58,0.01,tolerancia_centavos
+venda_acquirer,V20261215-2608,2026-12-15,63.16,63.18,0.02,tolerancia_centavos
+venda_acquirer,V20261218-2726,2026-12-18,28.33,28.32,-0.01,tolerancia_centavos
+venda_acquirer,V20261219-2801,2026-12-19,89.40,89.42,0.02,tolerancia_centavos
+venda_acquirer,V20261221-2889,2026-12-21,308.41,308.39,-0.02,tolerancia_centavos
+venda_acquirer,V20261222-2927,2026-12-22,113.24,113.22,-0.02,tolerancia_centavos
+venda_acquirer,V20261227-3216,2026-12-27,138.03,138.01,-0.02,tolerancia_centavos
+venda_acquirer,V20261227-3225,2026-12-27,184.40,184.42,0.02,tolerancia_centavos
+venda_acquirer,V20261228-3238,2026-12-28,216.70,216.69,-0.01,tolerancia_centavos
