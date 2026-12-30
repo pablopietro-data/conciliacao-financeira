@@ -126,6 +126,12 @@
   .fase-linha .barra .exc{background:var(--red)}
 
   /* ---------- filtros da fila ---------- */
+  .recorte{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:4px}
+  .recorte .item{border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+  .recorte .item span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+        color:var(--muted);font-weight:650}
+  .recorte .item b{display:block;font-size:18px;font-weight:660;margin-top:3px;letter-spacing:-.01em}
+  .recorte .item small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
   .filtro{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;
         font-size:11.5px;color:var(--ink2);cursor:pointer;font-family:inherit}
@@ -209,6 +215,25 @@
 <div class="wrap">
   <section class="faixa principal" id="kpis-principais"></section>
   <section class="faixa secundaria" id="kpis-secundarios"></section>
+
+  <section class="card" style="margin-top:12px">
+    <div class="cab">
+      <div>
+        <h2>Recorte por adquirente, bandeira e banco</h2>
+        <p class="dica">Cada adquirente tem contrato e prazo próprios; cada loja liquida em uma conta</p>
+      </div>
+    </div>
+    <div class="filtros" id="filtros-dimensao"></div>
+    <div class="recorte" id="recorte"></div>
+    <div class="rolagem" style="margin-top:12px">
+      <table id="t-dimensao">
+        <thead><tr id="t-dimensao-head"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="dica" style="margin-top:8px">Taxa = itens fechados pelo motor sobre os itens daquele recorte.
+      No adquirente, o MDR efetivo é comparado com o contrato dele, modalidade por modalidade.</p>
+  </section>
 
   <section class="grade g2">
     <div class="card">
@@ -341,7 +366,7 @@
       <div class="rolagem">
         <table id="t-meios">
           <thead>
-            <tr><th>Meio</th><th>Transações</th><th>Valor bruto</th><th>MDR</th><th>Contrato</th><th>Líquido</th></tr>
+            <tr><th>Meio</th><th>Transações</th><th>Valor bruto</th><th>MDR</th><th>Líquido</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -804,11 +829,104 @@
       '</div></div>';
   }).join(''));
 
+  /* ---------- recorte por adquirente, bandeira e banco ---------- */
+  var DIMENSOES = {
+    adquirente: {rotulo:'Adquirente', coluna:'adquirente', dados: D.por_adquirente},
+    bandeira: {rotulo:'Bandeira', coluna:'bandeira', dados: D.por_bandeira},
+    banco: {rotulo:'Banco', coluna:'banco', dados: D.por_banco}
+  };
+  var dimensaoAtiva = 'adquirente';
+  var valorAtivo = null;
+
+  function tituloValor(dim, valor) {
+    if (dim === 'bandeira') {
+      return {visa:'Visa', master:'Mastercard', elo:'Elo', amex:'Amex'}[valor] || valor;
+    }
+    return valor;
+  }
+
+  function desenharRecorte() {
+    var dim = DIMENSOES[dimensaoAtiva];
+    var linha = valorAtivo ? dim.dados.filter(function (r) { return r[dim.coluna] === valorAtivo; })[0] : null;
+    var alvo = linha || {
+      itens: C.itens, conciliados: C.conciliados, resolvidos: C.resolvidos, excecoes: C.excecoes,
+      taxa: C.taxa_automatica_pct, valor_aberto: C.valor_excecoes,
+      transacoes: D.volumes.transacoes, valor_bruto: D.valores.vendas_brutas,
+      mdr_pct: D.valores.vendas_brutas ? 100 * D.valores.mdr_total / D.valores.vendas_brutas : null
+    };
+    var cartoes = [
+      {rotulo: linha ? tituloValor(dimensaoAtiva, valorAtivo) : 'Todos', valor: nf2.format(alvo.taxa) + '%',
+       nota: num.format(alvo.conciliados + alvo.resolvidos) + ' de ' + num.format(alvo.itens) + ' itens'},
+      {rotulo: 'Exceções', valor: num.format(alvo.excecoes), nota: brl.format(alvo.valor_aberto) + ' de impacto'},
+      {rotulo: 'Transações', valor: num.format(alvo.transacoes || 0), nota: brl.format(alvo.valor_bruto || 0) + ' de bruto'},
+      {rotulo: 'MDR efetivo', valor: alvo.mdr_pct == null ? '—' : nf2.format(alvo.mdr_pct) + '%',
+       nota: alvo.contratos ? 'contrato: ' + Object.keys(alvo.contratos).map(function (k) {
+         return nf2.format(alvo.contratos[k]) + '%'; }).join(' · ') : 'taxa por modalidade no contrato'}
+    ];
+    if (dimensaoAtiva === 'banco') {
+      cartoes[2] = {rotulo: 'Lançamentos', valor: num.format(alvo.lancamentos || 0),
+                    nota: 'R$ ' + nf2.format(alvo.valor_creditos || 0) + ' em créditos'};
+      cartoes[3] = {rotulo: 'Valor conciliado', valor: brl.format(alvo.valor_conciliado || 0),
+                    nota: 'no extrato desta conta'};
+    }
+    elo('#recorte', cartoes.map(function (c) {
+      return '<div class="item"><span>' + c.rotulo + '</span><b class="num">' + c.valor + '</b>' +
+        '<small>' + c.nota + '</small></div>';
+    }).join(''));
+
+    var colunas = dimensaoAtiva === 'banco'
+      ? ['Banco', 'Lançamentos', 'Itens', 'Exceções', 'Taxa', 'Valor conciliado']
+      : ['Adquirente', 'Transações', 'Valor bruto', 'MDR efetivo', 'Itens', 'Exceções', 'Taxa'];
+    elo('#t-dimensao-head', colunas.map(function (c) { return '<th>' + c + '</th>'; }).join(''));
+
+    document.querySelector('#t-dimensao tbody').innerHTML = dim.dados.map(function (r) {
+      var nome = tituloValor(dimensaoAtiva, r[dim.coluna]);
+      var marcado = valorAtivo === r[dim.coluna] ? ' style="background:#f5f8fd;font-weight:600"' : '';
+      var celulas = dimensaoAtiva === 'banco'
+        ? [num.format(r.lancamentos || 0), num.format(r.itens), num.format(r.excecoes),
+           nf2.format(r.taxa) + '%', brl.format(r.valor_conciliado || 0)]
+        : [num.format(r.transacoes || 0), brl.format(r.valor_bruto || 0),
+           (r.mdr_pct == null ? '—' : nf2.format(r.mdr_pct) + '%'), num.format(r.itens),
+           num.format(r.excecoes), nf2.format(r.taxa) + '%'];
+      return '<tr' + marcado + '><td>' + nome + '</td>' + celulas.map(function (c) {
+        return '<td>' + c + '</td>'; }).join('') + '</tr>';
+    }).join('');
+  }
+
+  function desenharFiltrosDimensao() {
+    var botoes = ['<button class="filtro" data-dim="dimensao" data-valor="__troca">' +
+      DIMENSOES[dimensaoAtiva].rotulo + ' ▾</button>'];
+    var dim = DIMENSOES[dimensaoAtiva];
+    botoes.push('<button class="filtro" data-dim="valor" data-valor="todos" aria-pressed="' +
+      (valorAtivo === null) + '">Todos</button>');
+    dim.dados.forEach(function (r) {
+      var valor = r[dim.coluna];
+      botoes.push('<button class="filtro" data-dim="valor" data-valor="' + valor + '" aria-pressed="' +
+        (valorAtivo === valor) + '">' + tituloValor(dimensaoAtiva, valor) + '</button>');
+    });
+    elo('#filtros-dimensao', botoes.join(''));
+    Array.prototype.forEach.call(document.querySelectorAll('#filtros-dimensao .filtro'), function (b) {
+      b.addEventListener('click', function () {
+        var tipo = b.getAttribute('data-dim');
+        if (tipo === 'dimensao') {
+          var ordem = Object.keys(DIMENSOES);
+          dimensaoAtiva = ordem[(ordem.indexOf(dimensaoAtiva) + 1) % ordem.length];
+          valorAtivo = null;
+        } else {
+          valorAtivo = b.getAttribute('data-valor') === 'todos' ? null : b.getAttribute('data-valor');
+        }
+        desenharFiltrosDimensao();
+        desenharRecorte();
+      });
+    });
+  }
+  desenharFiltrosDimensao();
+  desenharRecorte();
+
   /* ---------- meios ---------- */
   document.querySelector('#t-meios tbody').innerHTML = D.por_meio.map(function (m) {
     return '<tr><td>' + m.meio + '</td><td>' + num.format(m.transacoes) + '</td>' +
       '<td>' + brl.format(m.valor_bruto) + '</td><td>' + nf2.format(m.mdr_pct) + '%</td>' +
-      '<td>' + (m.modalidade === 'boleto' ? 'fixo' : nf2.format(m.contratado_pct) + '%') + '</td>' +
       '<td>' + brl.format(m.valor_liquido) + '</td></tr>';
   }).join('');
 

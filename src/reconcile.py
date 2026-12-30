@@ -50,13 +50,18 @@ JANELA_CHARGEBACK = 5
 MAX_PARTES = 4          # itens de um lado de um casamento N:N
 LIMITE_BUSCA = 6000     # nós visitados na busca de subconjunto
 
-# contrato de MDR por modalidade (fração do valor bruto)
-MDR_CONTRATADO = {
-    "pix": Decimal("0.0099"),
-    "cartao_credito": Decimal("0.0319"),
-    "cartao_parcelado": Decimal("0.0429"),
-    "cartao_debito": Decimal("0.0149"),
+# contrato de MDR por adquirente e modalidade (fração do valor bruto).
+# Cada adquirente negocia a própria taxa: comparar tudo contra uma tabela só
+# esconde exatamente o erro que a conciliação precisa achar.
+MDR_CONTRATO = {
+    "Getnet": {"pix": Decimal("0.0099"), "cartao_credito": Decimal("0.0319"),
+               "cartao_parcelado": Decimal("0.0429"), "cartao_debito": Decimal("0.0149")},
+    "Rede": {"pix": Decimal("0.0129"), "cartao_credito": Decimal("0.0349"),
+             "cartao_parcelado": Decimal("0.0469"), "cartao_debito": Decimal("0.0169")},
+    "Cielo": {"pix": Decimal("0.0119"), "cartao_credito": Decimal("0.0339"),
+              "cartao_parcelado": Decimal("0.0449"), "cartao_debito": Decimal("0.0159")},
 }
+ADQUIRENTE_PADRAO = "Getnet"
 FEE_FIXO_BOLETO = Decimal("2.49")
 
 ROTULO_MEIO = {
@@ -189,6 +194,9 @@ class Item:
     impacto: Decimal = Decimal("0")  # efeito no caixa: negativo = dinheiro que saiu/sumiu
     observacao: str = ""
     partes: list[str] = field(default_factory=list)
+    adquirente: str = ""
+    bandeira: str = ""
+    banco: str = ""
 
     @property
     def diferenca(self) -> Decimal:
@@ -213,6 +221,7 @@ class Lancamento:
     valor: Decimal
     saldo: Decimal
     categoria: str = ""
+    banco: str = ""
     usado: bool = False
     origem: str = ""
     escopo: str = ""   # conciliado | excecao | fora_do_escopo
@@ -261,6 +270,7 @@ class Conciliacao:
                 tipo=linha["tipo"],
                 valor=dec(linha["valor"]),
                 saldo=dec(linha["saldo"]),
+                banco=linha.get("banco", ""),
             )
             lancamento.categoria = classificar(lancamento)
             if lancamento.categoria == "bancario":
@@ -297,6 +307,8 @@ class Conciliacao:
                 self.itens.append(item)
                 continue
 
+            item.adquirente = encontradas[0].get("adquirente", "")
+            item.bandeira = encontradas[0].get("bandeira", "")
             if len(encontradas) > 1:
                 estornadas = [t for t in encontradas if t["status"] == "estornada"]
                 validas = [t for t in encontradas if t["status"] != "estornada"]
@@ -337,11 +349,14 @@ class Conciliacao:
                 item.observacao = (f"captura R$ {valor_transacao} contra venda R$ {valor_venda}: "
                                    f"diferença dentro da tolerância")
 
-            # MDR: a taxa efetiva tem que ser a do contrato
+            # MDR: a taxa efetiva tem que ser a do contrato do adquirente
+            adquirente = transacao.get("adquirente") or ADQUIRENTE_PADRAO
+            item.adquirente = adquirente
+            item.bandeira = transacao.get("bandeira", "")
             if venda["meio"] == "boleto":
                 fee_esperado = FEE_FIXO_BOLETO
             else:
-                fee_esperado = q2(valor_transacao * MDR_CONTRATADO[transacao["modalidade"]])
+                fee_esperado = q2(valor_transacao * MDR_CONTRATO[adquirente][transacao["modalidade"]])
             fee_cobrado = dec(transacao["mdr_fee"])
             diferenca_fee = q2(fee_cobrado - fee_esperado)
             if diferenca_fee > TOLERANCIA_VALOR:
@@ -350,14 +365,16 @@ class Conciliacao:
                 item.regra = "mdr_contrato"
                 item.impacto = q2(fee_esperado - fee_cobrado)
                 item.observacao = (f"MDR cobrado R$ {fee_cobrado} contra R$ {fee_esperado} "
-                                   f"do contrato ({dec(transacao['mdr_pct']):.2%})")
+                                   f"do contrato {adquirente} "
+                                   f"({dec(transacao['mdr_pct']):.2%} x "
+                                   f"{MDR_CONTRATO[adquirente][transacao['modalidade']]:.2%})")
             elif diferenca_fee < -TOLERANCIA_VALOR:
                 item.status = "resolvido"
                 item.tipo = "MDR_A_FAVOR"
                 item.regra = "mdr_abaixo_do_contrato"
                 item.impacto = q2(fee_esperado - fee_cobrado)
                 item.observacao = (f"MDR cobrado R$ {fee_cobrado} contra R$ {fee_esperado} "
-                                   f"do contrato: a favor do caixa")
+                                   f"do contrato {adquirente}: a favor do caixa")
             else:
                 item.regra = item.regra or "chave_id_venda"
             self.itens.append(item)
@@ -379,6 +396,8 @@ class Conciliacao:
                 status="excecao",
                 tipo="TRANSACAO_SEM_VENDA",
                 regra="chave_id_venda",
+                adquirente=transacao.get("adquirente", ""),
+                bandeira=transacao.get("bandeira", ""),
                 impacto=dec(transacao["valor_bruto"]),
                 observacao=f"NSU {transacao['nsu']} sem venda no sistema",
                 partes=[transacao["nsu"]],
@@ -438,6 +457,8 @@ class Conciliacao:
                 referencia=lote["estabelecimento"],
                 meio=ROTULO_MEIO[lote["modalidade"]],
                 valor_esperado=esperado,
+                adquirente=lote.get("adquirente", ""),
+                banco=lote.get("banco", ""),
             )
             if data_repasse > DATA_CORTE:
                 item.status = "em_transito"
@@ -590,6 +611,8 @@ class Conciliacao:
                 referencia=transacao["estabelecimento"],
                 meio=ROTULO_MEIO[transacao["meio"]],
                 valor_esperado=valor,
+                adquirente=transacao.get("adquirente", ""),
+                bandeira=transacao.get("bandeira", ""),
             )
             if data_prevista > DATA_CORTE:
                 item.status = "em_transito"
@@ -711,6 +734,7 @@ class Conciliacao:
             lancamento.usado = True
             lancamento.origem = f"lote-{numero}"
             lancamento.escopo = "conciliado"
+            item.banco = lancamento.banco
             item.valor_encontrado = lancamento.valor
             item.regra = "documento_lote"
             item.partes = [t["id_titulo"] for t in titulos]
@@ -758,6 +782,7 @@ class Conciliacao:
             lancamento.usado = True
             lancamento.origem = titulo["id_titulo"]
             lancamento.escopo = "conciliado"
+            item.banco = lancamento.banco
             item.valor_encontrado = lancamento.valor
             item.regra = "documento_titulo" if lancamento.documento == titulo["id_titulo"] \
                 else "valor_e_data"
@@ -1093,7 +1118,6 @@ class Conciliacao:
         meios = []
         for registro in por_meio.values():
             bruto = registro["valor_bruto"]
-            contratado = MDR_CONTRATADO.get(registro["modalidade"])
             meios.append({
                 "meio": registro["meio"],
                 "modalidade": registro["modalidade"],
@@ -1102,9 +1126,102 @@ class Conciliacao:
                 "valor_liquido": float(q2(registro["valor_liquido"])),
                 "mdr_valor": float(q2(registro["mdr_fee"])),
                 "mdr_pct": round(float(100 * registro["mdr_fee"] / bruto), 2) if bruto else 0.0,
-                "contratado_pct": round(float(contratado * 100), 2) if contratado else 0.0,
             })
         meios.sort(key=lambda x: -x["valor_bruto"])
+
+        # recortes por adquirente, bandeira e banco
+        def zerar(**extra):
+            base = {"itens": 0, "conciliados": 0, "resolvidos": 0, "excecoes": 0,
+                    "valor_aberto": Decimal("0"), "valor_conciliado": Decimal("0")}
+            base.update(extra)
+            return base
+
+        adquirentes: dict[str, dict] = {}
+        for transacao in self.transacoes:
+            if dec(transacao["valor_bruto"]) < 0:
+                continue
+            nome = transacao.get("adquirente") or ADQUIRENTE_PADRAO
+            reg = adquirentes.setdefault(nome, zerar(
+                transacoes=0, valor_bruto=Decimal("0"), mdr_valor=Decimal("0"),
+                valor_liquido=Decimal("0"), contratos=MDR_CONTRATO.get(nome, {})))
+            reg["transacoes"] += 1
+            reg["valor_bruto"] += dec(transacao["valor_bruto"])
+            reg["mdr_valor"] += dec(transacao["mdr_fee"])
+            reg["valor_liquido"] += dec(transacao["valor_liquido"])
+
+        bandeiras: dict[str, dict] = {}
+        for transacao in self.transacoes:
+            if dec(transacao["valor_bruto"]) < 0:
+                continue
+            nome = transacao.get("bandeira") or "-"
+            if nome in ("-", ""):
+                continue
+            reg = bandeiras.setdefault(nome, zerar(transacoes=0, valor_bruto=Decimal("0"),
+                                                   mdr_valor=Decimal("0")))
+            reg["transacoes"] += 1
+            reg["valor_bruto"] += dec(transacao["valor_bruto"])
+            reg["mdr_valor"] += dec(transacao["mdr_fee"])
+
+        bancos: dict[str, dict] = {}
+        for lancamento in self.lancamentos:
+            nome = lancamento.banco or "-"
+            reg = bancos.setdefault(nome, zerar(lancamentos=0, creditos=0, debitos=0,
+                                                valor_creditos=Decimal("0"),
+                                                valor_debitos=Decimal("0")))
+            reg["lancamentos"] += 1
+            if lancamento.tipo == "credito":
+                reg["creditos"] += 1
+                reg["valor_creditos"] += lancamento.valor
+            else:
+                reg["debitos"] += 1
+                reg["valor_debitos"] += lancamento.valor
+
+        for item in conciliaveis:
+            if item.adquirente:
+                reg = adquirentes.setdefault(item.adquirente, zerar())
+                reg["itens"] += 1
+                reg["conciliados" if item.status == "conciliado" else
+                    "resolvidos" if item.status == "resolvido" else "excecoes"] += 1
+                if item.status == "conciliado":
+                    reg["valor_conciliado"] += item.valor_esperado
+                if item.status == "excecao":
+                    reg["valor_aberto"] += abs(item.impacto)
+            if item.bandeira and item.bandeira != "-":
+                reg = bandeiras.setdefault(item.bandeira, zerar())
+                reg["itens"] += 1
+                reg["conciliados" if item.status == "conciliado" else
+                    "resolvidos" if item.status == "resolvido" else "excecoes"] += 1
+                if item.status == "excecao":
+                    reg["valor_aberto"] += abs(item.impacto)
+            if item.banco:
+                reg = bancos.setdefault(item.banco, zerar())
+                reg["itens"] += 1
+                reg["conciliados" if item.status == "conciliado" else
+                    "resolvidos" if item.status == "resolvido" else "excecoes"] += 1
+                if item.status == "conciliado":
+                    reg["valor_conciliado"] += item.valor_esperado
+                if item.status == "excecao":
+                    reg["valor_aberto"] += abs(item.impacto)
+
+        def fechar(registro: dict) -> dict:
+            itens = registro["itens"]
+            registro["taxa"] = pct(registro["conciliados"] + registro["resolvidos"], itens)
+            for chave in ("valor_aberto", "valor_conciliado", "valor_bruto", "mdr_valor",
+                          "valor_liquido", "valor_creditos", "valor_debitos"):
+                if chave in registro:
+                    registro[chave] = float(q2(registro[chave]))
+            if registro.get("valor_bruto"):
+                registro["mdr_pct"] = round(100 * registro["mdr_valor"] / registro["valor_bruto"], 2)
+            registro["contratos"] = {k: round(float(v * 100), 2)
+                                     for k, v in (registro.get("contratos") or {}).items()}
+            return registro
+
+        por_adquirente = sorted((fechar(r) | {"adquirente": k} for k, r in adquirentes.items()),
+                                key=lambda r: -r["valor_bruto"])
+        por_bandeira = sorted((fechar(r) | {"bandeira": k} for k, r in bandeiras.items()),
+                              key=lambda r: -r["valor_bruto"])
+        por_banco = sorted((fechar(r) | {"banco": k} for k, r in bancos.items()),
+                           key=lambda r: -r["lancamentos"])
 
         # série diária
         dias = sorted({i.data for i in conciliaveis if i.data})
@@ -1250,6 +1367,9 @@ class Conciliacao:
             "cobertura": cobertura,
             "por_fase": por_fase,
             "por_meio": meios,
+            "por_adquirente": por_adquirente,
+            "por_bandeira": por_bandeira,
+            "por_banco": por_banco,
             "funil": funil,
             "excecoes_por_tipo": excecoes_por_tipo,
             "resolucoes_por_tipo": resolucoes_por_tipo,
