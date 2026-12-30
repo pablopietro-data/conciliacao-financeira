@@ -16,5 +16,5 @@ jobs:
       - name: Conferir o dashboard no ar
         run: |
           python3 tools/visual_check.py \
-            --url https://pablopietro-data.github.io/conciliacao-financeira/ \
+            --url https://pablopietro-data.github.io/conciliador/ \
             --widths 390,1280
