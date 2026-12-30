@@ -1271,8 +1271,8 @@ class Conciliacao:
         campos = ["fase", "chave", "data", "referencia", "meio", "valor_esperado",
                   "valor_encontrado", "diferenca", "status", "tipo", "regra",
                   "impacto", "partes", "observacao"]
-        with (SAIDA / "conciliacao.csv").open("w", encoding="utf-8", newline="") as arquivo:
-            escritor = csv.DictWriter(arquivo, fieldnames=campos)
+        with (SAIDA / "conciliacao.csv").open("w", encoding="utf-8", newline="\n") as arquivo:
+            escritor = csv.DictWriter(arquivo, fieldnames=campos, lineterminator="\n")
             escritor.writeheader()
             for item in sorted(self.itens, key=lambda i: (i.fase, i.data or date.min, i.chave)):
                 escritor.writerow({
@@ -1293,11 +1293,11 @@ class Conciliacao:
                     "observacao": item.observacao,
                 })
 
-        with (SAIDA / "excecoes.csv").open("w", encoding="utf-8", newline="") as arquivo:
+        with (SAIDA / "excecoes.csv").open("w", encoding="utf-8", newline="\n") as arquivo:
             campos_excecao = ["tipo", "fase", "chave", "data", "referencia", "valor_esperado",
                               "valor_encontrado", "impacto", "prioridade", "acao_sugerida",
                               "regra", "observacao"]
-            escritor = csv.DictWriter(arquivo, fieldnames=campos_excecao)
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_excecao, lineterminator="\n")
             escritor.writeheader()
             for item in sorted((i for i in self.itens if i.status == "excecao"),
                                key=lambda i: (-abs(i.impacto), i.tipo)):
@@ -1317,10 +1317,10 @@ class Conciliacao:
                     "observacao": item.observacao,
                 })
 
-        with (SAIDA / "resolucoes.csv").open("w", encoding="utf-8", newline="") as arquivo:
+        with (SAIDA / "resolucoes.csv").open("w", encoding="utf-8", newline="\n") as arquivo:
             campos_resolucao = ["tipo", "fase", "chave", "data", "valor_esperado",
                                 "valor_encontrado", "regra", "partes", "observacao"]
-            escritor = csv.DictWriter(arquivo, fieldnames=campos_resolucao)
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_resolucao, lineterminator="\n")
             escritor.writeheader()
             for item in sorted((i for i in self.itens if i.status == "resolvido"),
                                key=lambda i: (i.fase, i.data or date.min)):
@@ -1337,10 +1337,10 @@ class Conciliacao:
                     "observacao": item.observacao,
                 })
 
-        with (SAIDA / "residuo.csv").open("w", encoding="utf-8", newline="") as arquivo:
+        with (SAIDA / "residuo.csv").open("w", encoding="utf-8", newline="\n") as arquivo:
             campos_residuo = ["fase", "chave", "data", "valor_esperado", "valor_encontrado",
                               "residuo", "regra"]
-            escritor = csv.DictWriter(arquivo, fieldnames=campos_residuo)
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_residuo, lineterminator="\n")
             escritor.writeheader()
             for item in sorted((i for i in self.itens if i.status == "conciliado" and i.residuo),
                                key=lambda i: (i.fase, i.data or date.min)):
