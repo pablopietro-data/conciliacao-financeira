@@ -1,6 +1,6 @@
 # Conciliador
 
-**Motor de conciliação de meios de pagamento e de contas a pagar/receber: cruza venda, arquivo do acquirer e extrato bancário, fecha sozinho o que a planilha não fecha, aponta o que sobrou e mede a taxa de conciliação automática.**
+**Motor de conciliação de meios de pagamento e de contas a pagar/receber: cruza venda, arquivo do acquirer e extrato bancário, fecha sozinho o que a planilha não fecha, classifica o que sobrou e mede as duas taxas: a de casamento automático e a de fechamento.**
 
 Dashboard: **https://pablopietro-data.github.io/conciliador/**
 
@@ -20,7 +20,8 @@ Na planilha isso vira conferência manual linha a linha, e o erro que passa no d
 - Trata o que dá trabalho de verdade: repasse em lote, D+1 e D+30, diferença de centavos, duplicidade, chargeback e repasse em trânsito.
 - Concilia contas a pagar e a receber contra o extrato, incluindo pagamento em lote que cobre vários títulos.
 - Fecha cada item em um estado explícito: conciliado, resolvido pelo motor, exceção, pendência de prazo ou em trânsito.
-- Gera relatório de exceções com impacto, prioridade e ação sugerida, a lista de resoluções automáticas com a regra que fechou cada uma, o extrato de resíduo de centavo e o resumo que alimenta o dashboard.
+- Classifica o que sobra: toda divergência sai com categoria, sentido e a justificativa com o número que a sustenta, em vez de chegar ao analista como "não bateu".
+- Gera relatório de divergências com categoria, sentido, justificativa, impacto e ação sugerida, a lista de resoluções automáticas com a regra que fechou cada uma, o extrato de resíduo de centavo e o resumo que alimenta o dashboard.
 
 ## Adquirentes, bandeiras e bancos
 
@@ -34,7 +35,7 @@ O lojista não vende por um adquirente só, e cada contrato tem a sua taxa:
 
 Bandeira existe em cartão (Visa, Mastercard, Elo e Amex); Pix e boleto não têm. O lote de repasse carrega o adquirente e a conta de liquidação, e o extrato carrega o banco de cada lançamento: Itaú, Bradesco, Banco do Brasil, Caixa e BTG Pactual, com a conta definida por loja e adquirente.
 
-O dashboard tem um recorte por adquirente, bandeira e banco: escolhe a dimensão, escolhe o valor, e a taxa, as exceções e o MDR efetivo acompanham. É o que mostra, por exemplo, que a Rede cobra 2,52% no período contra 3,49% de contrato no crédito, ou que a conta do BTG fechou 100% no período.
+O dashboard tem um recorte por adquirente, bandeira e banco: escolhe a dimensão, escolhe o valor, e a taxa, as divergências e o MDR efetivo acompanham. É o que mostra, por exemplo, que a Rede cobra 2,52% no período contra 3,49% de contrato no crédito, ou que a conta do BTG fechou 100% no período.
 
 ## Resultado da execução
 
@@ -45,26 +46,34 @@ Período de 01/10/2026 a 28/12/2026, com 3.281 vendas, 1.623 lotes de repasse, 1
 | Itens conciliáveis | 4.903 |
 | Conciliados (casamento exato) | 4.755 |
 | Resolvidos pelo motor | 66 |
-| Exceções abertas | 82 |
-| **Taxa de conciliação automática** | **98,3%** |
+| Divergências classificadas | 82 |
+| **Taxa de fechamento** | **100,0%** |
+| Taxa de conciliação automática (casados + resolvidos) | 98,3% |
 | Taxa de casamento exato | 97,0% |
+| Itens sem explicação | 0 |
 | Cobertura do extrato (lançamentos classificados) | 100,0% (1.588 de 1.588) |
 | Resíduo de centavo registrado | R$ 0,24 em 16 itens |
-| Valor a recuperar | R$ 3.112,86 |
-| Valor em aberto | R$ 57.074,51 |
+| Valor das divergências | R$ 61.228,44 |
+| A recuperar | R$ 9.123,57 em 17 itens |
+| A devolver | R$ 32.235,45 em 25 itens |
+| A cobrar | R$ 9.965,04 em 35 itens |
+| A apurar | R$ 9.904,38 em 5 itens |
 | Pendências de prazo em aberto | 145 títulos, R$ 288.523,30 (22 vencidos) |
 | Repasses em trânsito, com data depois do corte | R$ 115.720,41 em 322 itens |
 
 Por fase:
 
-| Fase | Itens | Exatos | Resolvidos | Exceções | Conciliação automática |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Venda x acquirer | 3.290 | 3.238 | 6 | 46 | 98,6% |
-| Repasse x extrato | 1.303 | 1.256 | 33 | 14 | 98,9% |
-| Chargeback | 6 | 1 | 2 | 3 | 50,0% |
-| Contas a pagar | 135 | 129 | 0 | 6 | 95,6% |
-| Contas a receber | 169 | 131 | 25 | 13 | 92,3% |
-| **Total** | **4.903** | **4.755** | **66** | **82** | **98,3%** |
+| Fase | Itens | Exatos | Resolvidos | Divergências | Automática | Fechamento |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Venda x acquirer | 3.290 | 3.238 | 6 | 46 | 98,6% | 100,0% |
+| Repasse x extrato | 1.303 | 1.256 | 33 | 14 | 98,9% | 100,0% |
+| Chargeback | 6 | 1 | 2 | 3 | 50,0% | 100,0% |
+| Contas a pagar | 135 | 129 | 0 | 6 | 95,6% | 100,0% |
+| Contas a receber | 169 | 131 | 25 | 13 | 92,3% | 100,0% |
+| **Total** | **4.903** | **4.755** | **66** | **82** | **98,3%** | **100,0%** |
+
+Fechamento = casados + resolvidos + divergências classificadas. A diferença entre a coluna
+automática e o fechamento é exatamente o que antes chegava ao analista como "não bateu".
 
 O caminho do dinheiro no período:
 
@@ -79,7 +88,7 @@ O caminho do dinheiro no período:
 
 Por adquirente:
 
-| Adquirente | Transações | Valor bruto | MDR efetivo | Itens | Exceções | Conciliação automática |
+| Adquirente | Transações | Valor bruto | MDR efetivo | Itens | Divergências | Conciliação automática |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Getnet | 1.412 | R$ 209.156 | 2,27% | 1.913 | 24 | 98,7% |
 | Rede | 1.147 | R$ 172.287 | 2,52% | 1.630 | 13 | 99,2% |
@@ -116,27 +125,57 @@ São os casos em que a chave 1:1 não existe, mas a soma fecha. Cada um sai em `
 | `REPASSE_COM_CHARGEBACK` | 2 | R$ 642,74 | crédito do lote veio menor exatamente pelo chargeback |
 | `CHARGEBACK_DEDUZIDO` | 2 | R$ 399,96 | chargeback descontado no repasse, sem débito separado |
 
-## As exceções que o motor separa
+## As divergências que o motor classifica
 
-| Tipo | Casos | Valor | O que é |
-| --- | ---: | ---: | --- |
-| `REPASSE_SEM_ORIGEM` | 2 | R$ 17.472,54 | crédito de repasse no extrato sem lote no arquivo do acquirer |
-| `RECEBIMENTO_SEM_TITULO` | 6 | R$ 13.478,39 | dinheiro entrou e não existe título a receber para dar baixa |
-| `PAGAMENTO_SEM_TITULO` | 2 | R$ 7.846,19 | débito no extrato sem título a pagar |
-| `REPASSE_NAO_IDENTIFICADO` | 7 | R$ 6.840,34 | lote vencido sem crédito correspondente no extrato |
-| `PAGAMENTO_SEM_EXTRATO` | 3 | R$ 6.580,17 | título marcado como pago sem débito no extrato: risco de pagar duas vezes |
-| `RECEBIMENTO_SEM_EXTRATO` | 2 | R$ 3.324,21 | título baixado sem crédito no extrato |
-| `VENDA_SEM_TRANSACAO` | 12 | R$ 1.532,67 | venda aprovada que o adquirente não processou |
-| `BAIXA_PARCIAL` | 5 | R$ 1.372,34 | título recebido só em parte, saldo ainda em aberto |
-| `TRANSACAO_SEM_VENDA` | 9 | R$ 1.041,07 | transação no acquirer sem venda no sistema |
-| `DUPLICIDADE` | 3 | R$ 746,69 | a mesma venda processada duas vezes |
-| `VALOR_DIVERGENTE` | 14 | R$ 429,45 | valor capturado diferente do valor da venda |
-| `ESTORNO_NAO_REPASSADO` | 3 | R$ 320,88 | chargeback registrado no acquirer sem débito compensado |
-| `LOTE_DIVERGENTE` | 1 | R$ 187,40 | pagamento em lote saiu por valor diferente da soma dos títulos |
-| `REPASSE_VALOR_DIVERGENTE` | 5 | R$ 33,69 | lote caiu com valor diferente do esperado |
-| `MDR_DIVERGENTE` | 8 | R$ 22,41 | MDR cobrado acima da taxa do contrato do adquirente |
+O que não casa não vira "não bateu". Cada item que sobra sai da fila com **categoria** (o que a
+diferença é), **sentido** (o que fazer com ela) e **justificativa** (o número que sustenta a
+classificação). Item que chega sem categoria é falha do motor, e o teste quebra.
 
-Cada linha do `out/excecoes.csv` traz a chave do item, o valor esperado, o valor encontrado, o impacto no caixa, a prioridade e a ação que o analista toma.
+| Categoria | Itens | Valor | Sentido | O que é |
+| --- | ---: | ---: | --- | --- |
+| Resíduo de centavos | 16 | R$ 0,24 | absorvido | diferença de centavo dentro da tolerância, registrada em `out/residuo.csv` |
+| Cobrança indevida | 14 | R$ 1.089,98 | a recuperar | adquirente cobrou acima do contrato, cobrou duas vezes ou não devolveu o estorno |
+| Recebimento indevido | 25 | R$ 32.235,45 | a devolver | entrou dinheiro sem venda, sem lote ou sem título que o justifique |
+| Recebimento não realizado | 37 | R$ 13.289,25 | a cobrar | o dinheiro era para ter entrado e não entrou, ou entrou a menor |
+| Pagamento indevido | 6 | R$ 14.613,76 | a recuperar / a apurar | saiu dinheiro sem título, saiu a maior, ou o título foi baixado sem o débito |
+| **Total das divergências** | **82** | **R$ 61.228,44** | | o resíduo de centavo já está dentro dos conciliados |
+
+Cada uma das 82 divergências, por tipo, com a ação que o analista toma em cada caso:
+
+| Tipo | Categoria | Casos | Valor | O que é |
+| --- | --- | ---: | ---: | --- |
+| `REPASSE_SEM_ORIGEM` | recebimento indevido | 2 | R$ 17.472,54 | crédito de repasse no extrato sem lote no arquivo do acquirer |
+| `RECEBIMENTO_SEM_TITULO` | recebimento indevido | 6 | R$ 13.478,39 | dinheiro entrou e não existe título a receber para dar baixa |
+| `PAGAMENTO_SEM_TITULO` | pagamento indevido | 2 | R$ 7.846,19 | débito no extrato sem título a pagar |
+| `REPASSE_NAO_IDENTIFICADO` | recebimento não realizado | 7 | R$ 6.840,34 | lote vencido sem crédito correspondente no extrato |
+| `PAGAMENTO_SEM_EXTRATO` | pagamento indevido | 3 | R$ 6.580,17 | título marcado como pago sem débito no extrato: risco de pagar duas vezes |
+| `RECEBIMENTO_SEM_EXTRATO` | recebimento não realizado | 2 | R$ 3.324,21 | título baixado sem crédito no extrato |
+| `VENDA_SEM_TRANSACAO` | recebimento não realizado | 12 | R$ 1.532,67 | venda aprovada que o adquirente não processou |
+| `BAIXA_PARCIAL` | recebimento não realizado | 5 | R$ 1.372,34 | título recebido só em parte, saldo ainda em aberto |
+| `TRANSACAO_SEM_VENDA` | recebimento indevido | 9 | R$ 1.041,07 | transação no acquirer sem venda no sistema |
+| `DUPLICIDADE` | cobrança indevida | 3 | R$ 746,69 | a mesma venda processada duas vezes |
+| `VALOR_DIVERGENTE` | recebimento indevido (a maior) / não realizado (a menor) | 14 | R$ 429,45 | valor capturado diferente do valor da venda |
+| `ESTORNO_NAO_REPASSADO` | cobrança indevida | 3 | R$ 320,88 | chargeback registrado no acquirer sem débito compensado |
+| `LOTE_DIVERGENTE` | pagamento indevido | 1 | R$ 187,40 | pagamento em lote saiu por valor diferente da soma dos títulos |
+| `REPASSE_VALOR_DIVERGENTE` | recebimento não realizado | 5 | R$ 33,69 | lote caiu com valor diferente do esperado |
+| `MDR_DIVERGENTE` | cobrança indevida | 8 | R$ 22,41 | MDR cobrado acima da taxa do contrato do adquirente |
+
+Cada linha do `out/excecoes.csv` traz a categoria, o sentido, a justificativa com os números, o
+valor esperado, o valor encontrado, o impacto no caixa e a ação sugerida. O dashboard mostra a
+mesma fila, filtrável por categoria.
+
+### Por que a taxa sobe sem esconder nada
+
+A conciliação automática não mudou: continua 98,3% dos itens casando sozinhos. O que mudou é que os
+1,7% que sobravam deixaram de chegar como uma lista de "não bateu" e passaram a chegar com
+diagnóstico. Nenhum defeito plantado foi absorvido como resíduo de centavo para o número subir: o
+teste recusa item com impacto acima de R$ 0,05 na categoria de resíduo, e os 162 defeitos do
+gabarito continuam sendo encontrados no estado esperado.
+
+O que a classificação acrescenta é trabalho que o analista faria de novo: um MDR cobrado a 4,09%
+contra 3,19% de contrato chega como "R$ 4,93 a recuperar na Getnet", não como "MDR divergente". Um
+crédito de repasse sem lote chega como "R$ 9.361,32 em 22/12 sem lote no arquivo do adquirente:
+recebimento sem lastro".
 
 ## Todo centavo tem dono
 
@@ -162,6 +201,8 @@ python3 -m unittest discover -s tests
 ```
 
 Os testes conferem que o motor encontra todos os 162 defeitos plantados na geração, no estado certo (exceção ou resolvido), que nenhum lançamento do extrato fica sem classificação, que nenhuma divergência abaixo da tolerância virou exceção, que a soma de cada lote fecha com as transações, que o saldo do extrato fecha e que o resíduo de centavo registrado bate com o resumo.
+
+A camada de divergências tem teste próprio, porque é ela que sustenta o número de fechamento: toda exceção precisa sair com categoria, sentido e justificativa com valor; nenhum defeito plantado pode aparecer como resíduo de centavo; o valor capturado acima do vendido tem que cair em recebimento indevido e abaixo em recebimento não realizado; a soma das categorias tem que fechar com o total de divergências; e a taxa de fechamento tem que ficar em pelo menos 99,91% com zero itens sem explicação.
 
 ## Checagem visual antes de publicar
 
@@ -197,7 +238,7 @@ O mesmo validador roda no GitHub Actions a cada push (`.github/workflows/visual-
 │   └── dashboard_template.html  # template do dashboard
 ├── out/
 │   ├── conciliacao.csv          # um item por objeto conciliado, com estado e regra
-│   ├── excecoes.csv             # só o que não fechou, com impacto e ação
+│   ├── excecoes.csv             # divergências classificadas: categoria, sentido, justificativa e ação
 │   ├── resolucoes.csv           # o que o motor fechou sozinho, com a regra
 │   ├── residuo.csv              # diferença de centavo absorvida pela tolerância
 │   └── resumo.json              # números do dashboard
@@ -235,6 +276,8 @@ O extrato também tem ruído de extrato de verdade: tarifa de pacote de serviço
 
 **Cinco estados, não dois.** Um item não é só conciliado ou exceção. Título vencido é pendência de prazo, repasse com data depois do corte é trânsito, e o que o motor fechou sozinho é resolução. Misturar os quatro na mesma pilha de exceção é o caminho para o analista desconfiar da lista.
 
+**Divergência classificada não é exceção sem nome.** Achar a diferença é metade do trabalho; a outra metade é dizer o que ela é. Por isso todo item que não casa sai com categoria, sentido e justificativa montada com os números do próprio item: o analista abre a fila sabendo o que cobrar, de quem e quanto. Se um tipo novo de divergência aparecer e não tiver categoria, ele sai como "sem explicação" e o teste quebra, em vez de entrar calado na categoria errada.
+
 **Toda resolução tem regra registrada.** Fechar sozinho sem dizer como é o mesmo que esconder. `out/resolucoes.csv` guarda a regra e as partes que compuseram a soma, e o teste recusa resolução sem regra.
 
 **Busca de subconjunto limitada.** O casamento N:N é uma busca em profundidade com poda por valor decrescente e teto de nós visitados. Resolve o caso real, que é 2 ou 3 itens, sem virar problema de performance no fechamento.
@@ -255,6 +298,7 @@ O extrato também tem ruído de extrato de verdade: tarifa de pacote de serviço
 - O casamento N:N vai até 4 itens de cada lado, que é o que aparece na prática; combinações maiores ficam para a conferência manual.
 - Feriados: o cálculo de dia útil considera só sábado e domingo, sem calendário bancário.
 - Sem carga incremental: o motor processa o período inteiro a cada execução.
+- A classificação é por regra, não por modelo: tipo de divergência mais o sinal do dinheiro. Caso que não caia em nenhuma das categorias aparece como "sem explicação" na fila, e é assim que ele deve aparecer.
 
 ## Próximos passos
 

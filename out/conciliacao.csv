@@ -2129,7 +2129,7 @@ venda_acquirer,V20261002-0047,2026-10-02,Loja Online,Cartão de crédito,253.72,
 venda_acquirer,V20261002-0048,2026-10-02,Loja Online,Pix,94.34,94.34,0.00,conciliado,,chave_id_venda,0.00,435637026,
 venda_acquirer,V20261002-0049,2026-10-02,Loja Centro,Boleto,657.53,657.53,0.00,conciliado,,chave_id_venda,0.00,461967312,
 venda_acquirer,V20261002-0050,2026-10-02,Loja Centro,Pix,19.17,19.17,0.00,conciliado,,chave_id_venda,0.00,577299427,
-venda_acquirer,V20261002-0051,2026-10-02,Loja Shopping,Pix,402.96,402.96,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.61,844980149,MDR cobrado R$ 6.41 contra R$ 4.80 do contrato Cielo (1.59% x 1.19%)
+venda_acquirer,V20261002-0051,2026-10-02,Loja Shopping,Pix,402.96,402.96,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.61,844980149,"MDR cobrado R$ 6.41 contra R$ 4.80 do contrato Cielo (1,59% x 1,19%)"
 venda_acquirer,V20261002-0052,2026-10-02,Loja Centro,Cartão de crédito,259.09,259.09,0.00,conciliado,,chave_id_venda,0.00,519755318,
 venda_acquirer,V20261002-0053,2026-10-02,Loja Centro,Pix,42.03,42.03,0.00,conciliado,,chave_id_venda,0.00,856042333,
 venda_acquirer,V20261002-0054,2026-10-02,Loja Shopping,Pix,134.75,134.75,0.00,conciliado,,chave_id_venda,0.00,842558039,
@@ -2257,7 +2257,7 @@ venda_acquirer,V20261006-0175,2026-10-06,Loja Centro,Cartão de crédito,107.10,
 venda_acquirer,V20261006-0176,2026-10-06,Loja Online,Cartão de débito,30.23,30.23,0.00,conciliado,,chave_id_venda,0.00,806080960,
 venda_acquirer,V20261006-0177,2026-10-06,Loja Shopping,Cartão de crédito,210.27,210.27,0.00,conciliado,,chave_id_venda,0.00,283246080,
 venda_acquirer,V20261007-0178,2026-10-07,Loja Online,Pix,84.23,84.23,0.00,conciliado,,chave_id_venda,0.00,707975091,
-venda_acquirer,V20261007-0179,2026-10-07,Loja Online,Cartão de crédito,517.57,517.57,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.66,717213746,MDR cobrado R$ 21.17 contra R$ 16.51 do contrato Getnet (4.09% x 3.19%)
+venda_acquirer,V20261007-0179,2026-10-07,Loja Online,Cartão de crédito,517.57,517.57,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.66,717213746,"MDR cobrado R$ 21.17 contra R$ 16.51 do contrato Getnet (4,09% x 3,19%)"
 venda_acquirer,V20261007-0180,2026-10-07,Loja Online,Pix,176.65,176.65,0.00,conciliado,,chave_id_venda,0.00,286300595,
 venda_acquirer,V20261007-0181,2026-10-07,Loja Shopping,Boleto,411.43,411.43,0.00,conciliado,,chave_id_venda,0.00,489463791,
 venda_acquirer,V20261007-0182,2026-10-07,Loja Shopping,Pix,164.80,164.80,0.00,conciliado,,chave_id_venda,0.00,828744507,
@@ -2368,7 +2368,7 @@ venda_acquirer,V20261009-0285,2026-10-09,Loja Centro,Cartão de crédito,473.35,
 venda_acquirer,V20261009-0286,2026-10-09,Loja Online,Pix,32.40,32.40,0.00,conciliado,,chave_id_venda,0.00,601422596,
 venda_acquirer,V20261009-0287,2026-10-09,Loja Online,Pix,67.31,67.31,0.00,conciliado,,chave_id_venda,0.00,703225997,
 venda_acquirer,V20261009-0288,2026-10-09,Loja Shopping,Cartão de débito,60.84,60.84,0.00,conciliado,,chave_id_venda,0.00,144996927,
-venda_acquirer,V20261009-0289,2026-10-09,Loja Shopping,Cartão de crédito,1058.90,1058.90,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-2.12,792059177,MDR cobrado R$ 51.78 contra R$ 49.66 do contrato Rede (4.89% x 4.69%)
+venda_acquirer,V20261009-0289,2026-10-09,Loja Shopping,Cartão de crédito,1058.90,1058.90,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-2.12,792059177,"MDR cobrado R$ 51.78 contra R$ 49.66 do contrato Rede (4,89% x 4,69%)"
 venda_acquirer,V20261009-0290,2026-10-09,Loja Centro,Pix,133.87,133.87,0.00,conciliado,,chave_id_venda,0.00,428636819,
 venda_acquirer,V20261009-0291,2026-10-09,Loja Shopping,Cartão de crédito,161.97,161.97,0.00,conciliado,,chave_id_venda,0.00,416155167,
 venda_acquirer,V20261009-0292,2026-10-09,Loja Online,Cartão de crédito,262.29,262.29,0.00,conciliado,,chave_id_venda,0.00,570297398,
@@ -2476,7 +2476,7 @@ venda_acquirer,V20261012-0393,2026-10-12,Loja Shopping,Cartão de crédito,82.01
 venda_acquirer,V20261012-0394,2026-10-12,Loja Shopping,Cartão de débito,50.40,50.40,0.00,conciliado,,chave_id_venda,0.00,715942878,
 venda_acquirer,V20261012-0395,2026-10-12,Loja Online,Cartão de débito,102.90,102.90,0.00,conciliado,,chave_id_venda,0.00,694863836,
 venda_acquirer,V20261012-0396,2026-10-12,Loja Centro,Pix,97.46,97.46,0.00,conciliado,,chave_id_venda,0.00,924499461,
-venda_acquirer,V20261012-0397,2026-10-12,Loja Centro,Cartão de crédito,765.72,765.72,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.53,404719428,MDR cobrado R$ 37.44 contra R$ 35.91 do contrato Rede (4.89% x 4.69%)
+venda_acquirer,V20261012-0397,2026-10-12,Loja Centro,Cartão de crédito,765.72,765.72,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.53,404719428,"MDR cobrado R$ 37.44 contra R$ 35.91 do contrato Rede (4,89% x 4,69%)"
 venda_acquirer,V20261012-0398,2026-10-12,Loja Online,Pix,120.78,120.78,0.00,conciliado,,chave_id_venda,0.00,781028944,
 venda_acquirer,V20261012-0399,2026-10-12,Loja Online,Cartão de débito,75.39,75.39,0.00,conciliado,,chave_id_venda,0.00,466566517,
 venda_acquirer,V20261012-0400,2026-10-12,Loja Shopping,Cartão de crédito,236.77,236.77,0.00,conciliado,,chave_id_venda,0.00,195242697,
@@ -3277,9 +3277,9 @@ venda_acquirer,V20261106-1192,2026-11-06,Loja Centro,Cartão de crédito,73.12,7
 venda_acquirer,V20261106-1193,2026-11-06,Loja Online,Pix,221.27,221.27,0.00,conciliado,,chave_id_venda,0.00,591281131,
 venda_acquirer,V20261106-1194,2026-11-06,Loja Shopping,Cartão de crédito,115.50,115.50,0.00,conciliado,,chave_id_venda,0.00,430778785,
 venda_acquirer,V20261106-1195,2026-11-06,Loja Centro,Cartão de crédito,103.99,103.99,0.00,conciliado,,chave_id_venda,0.00,949537026,
-venda_acquirer,V20261106-1196,2026-11-06,Loja Shopping,Cartão de crédito,547.71,547.71,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.93,721561964,MDR cobrado R$ 22.40 contra R$ 17.47 do contrato Getnet (4.09% x 3.19%)
+venda_acquirer,V20261106-1196,2026-11-06,Loja Shopping,Cartão de crédito,547.71,547.71,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.93,721561964,"MDR cobrado R$ 22.40 contra R$ 17.47 do contrato Getnet (4,09% x 3,19%)"
 venda_acquirer,V20261106-1197,2026-11-06,Loja Centro,Pix,173.48,173.48,0.00,conciliado,,chave_id_venda,0.00,411284203,
-venda_acquirer,V20261106-1198,2026-11-06,Loja Online,Cartão de crédito,584.46,584.46,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.75,756469844,MDR cobrado R$ 22.15 contra R$ 20.40 do contrato Rede (3.79% x 3.49%)
+venda_acquirer,V20261106-1198,2026-11-06,Loja Online,Cartão de crédito,584.46,584.46,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.75,756469844,"MDR cobrado R$ 22.15 contra R$ 20.40 do contrato Rede (3,79% x 3,49%)"
 venda_acquirer,V20261106-1199,2026-11-06,Loja Online,Pix,167.68,167.68,0.00,conciliado,,chave_id_venda,0.00,553424126,
 venda_acquirer,V20261106-1200,2026-11-06,Loja Centro,Pix,100.10,100.10,0.00,conciliado,,chave_id_venda,0.00,320387984,
 venda_acquirer,V20261106-1201,2026-11-06,Loja Online,Cartão de crédito,1033.82,1033.82,0.00,conciliado,,chave_id_venda,0.00,474503939,
@@ -4751,7 +4751,7 @@ venda_acquirer,V20261217-2661,2026-12-17,Loja Centro,Pix,73.34,73.34,0.00,concil
 venda_acquirer,V20261217-2662,2026-12-17,Loja Online,Boleto,322.68,322.68,0.00,conciliado,,chave_id_venda,0.00,591019074,
 venda_acquirer,V20261217-2663,2026-12-17,Loja Shopping,Pix,79.09,79.09,0.00,conciliado,,chave_id_venda,0.00,590569778,
 venda_acquirer,V20261217-2664,2026-12-17,Loja Online,Cartão de débito,159.38,159.38,0.00,conciliado,,chave_id_venda,0.00,466670413,
-venda_acquirer,V20261217-2665,2026-12-17,Loja Shopping,Cartão de crédito,526.43,526.43,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.74,680693049,MDR cobrado R$ 21.53 contra R$ 16.79 do contrato Getnet (4.09% x 3.19%)
+venda_acquirer,V20261217-2665,2026-12-17,Loja Shopping,Cartão de crédito,526.43,526.43,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-4.74,680693049,"MDR cobrado R$ 21.53 contra R$ 16.79 do contrato Getnet (4,09% x 3,19%)"
 venda_acquirer,V20261217-2666,2026-12-17,Loja Shopping,Cartão de débito,108.37,108.37,0.00,conciliado,,chave_id_venda,0.00,592897484,
 venda_acquirer,V20261217-2667,2026-12-17,Loja Online,Cartão de débito,65.85,65.85,0.00,conciliado,,chave_id_venda,0.00,627119119,
 venda_acquirer,V20261217-2668,2026-12-17,Loja Centro,Cartão de crédito,401.63,401.63,0.00,conciliado,,chave_id_venda,0.00,457308611,
@@ -5152,7 +5152,7 @@ venda_acquirer,V20261224-3061,2026-12-24,Loja Shopping,Cartão de débito,135.18
 venda_acquirer,V20261225-3062,2026-12-25,Loja Centro,Pix,100.90,100.90,0.00,conciliado,,chave_id_venda,0.00,507069561,
 venda_acquirer,V20261225-3063,2026-12-25,Loja Online,Cartão de crédito,160.00,160.00,0.00,conciliado,,chave_id_venda,0.00,632026929,
 venda_acquirer,V20261225-3064,2026-12-25,Loja Centro,Cartão de crédito,155.88,155.88,0.00,conciliado,,chave_id_venda,0.00,516806260,
-venda_acquirer,V20261225-3065,2026-12-25,Loja Centro,Cartão de crédito,533.88,533.88,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.07,953326929,MDR cobrado R$ 26.11 contra R$ 25.04 do contrato Rede (4.89% x 4.69%)
+venda_acquirer,V20261225-3065,2026-12-25,Loja Centro,Cartão de crédito,533.88,533.88,0.00,excecao,MDR_DIVERGENTE,mdr_contrato,-1.07,953326929,"MDR cobrado R$ 26.11 contra R$ 25.04 do contrato Rede (4,89% x 4,69%)"
 venda_acquirer,V20261225-3066,2026-12-25,Loja Shopping,Cartão de crédito,96.01,96.01,0.00,conciliado,,chave_id_venda,0.00,855539368,
 venda_acquirer,V20261225-3067,2026-12-25,Loja Shopping,Cartão de débito,101.35,101.35,0.00,conciliado,,chave_id_venda,0.00,351148186,
 venda_acquirer,V20261225-3068,2026-12-25,Loja Online,Pix,67.80,67.80,0.00,conciliado,,chave_id_venda,0.00,822461616,

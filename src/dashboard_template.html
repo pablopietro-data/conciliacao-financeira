@@ -110,6 +110,15 @@
   .tag.alta{color:#a5291f;background:rgba(200,68,58,.11)}
   .tag.media{color:#8a5a06;background:rgba(217,136,15,.13)}
   .tag.baixa{color:#475467;background:rgba(152,162,179,.18)}
+  .tag.cat{font-weight:650;white-space:nowrap}
+  .tag.cat.cobranca{color:#a5291f;background:rgba(200,68,58,.11)}
+  .tag.cat.receb{color:#8a5a06;background:rgba(217,136,15,.13)}
+  .tag.cat.naoreal{color:#4b3785;background:rgba(107,79,168,.14)}
+  .tag.cat.pagto{color:#1c4376;background:rgba(31,78,140,.11)}
+  .tag.cat.resid{color:#475467;background:rgba(152,162,179,.18)}
+  td.just{white-space:normal;min-width:270px;text-align:left;color:var(--ink2)}
+  td.celula-cat{white-space:normal;min-width:190px}
+  td.celula-cat small{color:var(--muted);font-size:11px;line-height:1.35;display:block;margin-top:2px}
 
   /* ---------- barras de fase ---------- */
   .fase-linha{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;
@@ -148,7 +157,7 @@
   .bloco .linha b{color:var(--ink);font-weight:620}
 
   /* ---------- regras ---------- */
-  .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .regras{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   .regras h3{margin:0 0 6px;font-size:12px;font-weight:650}
   .regras ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.55}
   .regras li{margin-bottom:4px}
@@ -168,6 +177,7 @@
     .regras{grid-template-columns:1fr 1fr}
   }
   @media(max-width:760px){
+    #t-categorias th:nth-child(4), #t-categorias td:nth-child(4){display:none}
     .wrap{padding:0 14px 30px}
     .topo .wrap{flex-direction:column;align-items:stretch;gap:9px}
     .faixa.principal{grid-template-columns:1fr 1fr}
@@ -215,6 +225,36 @@
 <div class="wrap">
   <section class="faixa principal" id="kpis-principais"></section>
   <section class="faixa secundaria" id="kpis-secundarios"></section>
+
+  <section class="grade g2i" style="margin-top:12px">
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>O que sobrou, por categoria</h2>
+          <p class="dica">Nenhum item fica em "não bateu": cada divergência sai com categoria, sentido e o valor que a sustenta</p>
+        </div>
+        <span class="acao" id="cat-total"></span>
+      </div>
+      <div class="rolagem">
+        <table id="t-categorias">
+          <thead><tr><th>Categoria</th><th>Itens</th><th>Valor</th><th>Sentido</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="legenda" id="sentidos"></div>
+    </div>
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>Onde está o dinheiro que não casou</h2>
+          <p class="dica">Valor por categoria, do maior para o menor</p>
+        </div>
+      </div>
+      <div class="chart alto"><canvas id="c-categorias"></canvas></div>
+      <p class="dica" style="margin-top:6px">Resíduo de centavo fica fora do gráfico: são centavos absorvidos pela tolerância,
+        registrados em <code>out/residuo.csv</code>.</p>
+    </div>
+  </section>
 
   <section class="card" style="margin-top:12px">
     <div class="cab">
@@ -275,7 +315,7 @@
     <div class="card">
       <div class="cab">
         <div>
-          <h2>Exceções abertas por dia</h2>
+          <h2>Divergências por dia</h2>
           <p class="dica">Valor que ficou sem par, na data do fato</p>
         </div>
       </div>
@@ -308,7 +348,7 @@
     <div class="card">
       <div class="cab">
         <div>
-          <h2>Exceções por tipo</h2>
+          <h2>Divergências por tipo</h2>
           <p class="dica">Valor envolvido, em reais</p>
         </div>
       </div>
@@ -406,21 +446,16 @@
   <section class="card" style="margin-top:12px">
     <div class="cab">
       <div>
-        <h2>Fila de exceções</h2>
-        <p class="dica">Maior impacto primeiro, com a ação que o analista toma em cada caso</p>
+        <h2>Fila de divergências classificadas</h2>
+        <p class="dica">Cada item com categoria, valor e a justificativa que o motor já apurou: a fila chega pronta para agir, não para investigar</p>
       </div>
       <span class="acao" id="fila-total"></span>
     </div>
-    <div class="filtros" id="filtros">
-      <button class="filtro" data-prioridade="todas" aria-pressed="true">Todas</button>
-      <button class="filtro" data-prioridade="alta" aria-pressed="false">Alta</button>
-      <button class="filtro" data-prioridade="media" aria-pressed="false">Média</button>
-      <button class="filtro" data-prioridade="baixa" aria-pressed="false">Baixa</button>
-    </div>
+    <div class="filtros" id="filtros"></div>
     <div class="rolagem">
       <table id="t-excecoes">
         <thead>
-          <tr><th>Tipo</th><th>Chave</th><th>Data</th><th>Impacto</th><th>Prioridade</th><th>Ação</th></tr>
+          <tr><th>Categoria</th><th>Tipo</th><th>Chave</th><th>Data</th><th>Impacto</th><th>Justificativa</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -454,6 +489,15 @@
         </ul>
       </div>
       <div>
+        <h3>Divergências</h3>
+        <ul>
+          <li>Todo item que não casa sai com categoria, sentido e justificativa. Exceção sem categoria é falha do motor, e o teste quebra.</li>
+          <li>Categorias: resíduo de centavos, cobrança indevida, recebimento indevido, recebimento não realizado e pagamento indevido.</li>
+          <li>Valor capturado acima do vendido é recebimento indevido; abaixo é recebimento não realizado. O sinal do dinheiro decide.</li>
+          <li>Diferença até <code>R$ 0,05</code> é resíduo, não divergência: não entra na fila.</li>
+        </ul>
+      </div>
+      <div>
         <h3>Contas a pagar e a receber</h3>
         <ul>
           <li>Chave primária: número do título no documento do lançamento.</li>
@@ -466,6 +510,8 @@
     <ul class="notas">
       <li>Taxa automática = itens fechados sem intervenção humana (casados exatos + resolvidos pelo motor)
         sobre os itens conciliáveis do período.</li>
+      <li>Fechamento = casados + resolvidos + divergências classificadas. A diferença entre as duas taxas é
+        exatamente o que antes chegava ao analista como "não bateu".</li>
       <li>Título vencido e repasse com data depois do corte não entram na conta: são pendência de prazo e
         trânsito, não falha de conciliação. Os dois aparecem em cartão próprio.</li>
       <li>Resíduo de centavo é toda diferença absorvida pela tolerância. Fica registrado em
@@ -538,18 +584,19 @@
   }
 
   var principais = [
-    {rotulo:'Conciliação automática', valor: nf2.format(C.taxa_automatica_pct) + '%',
-     icone: icone(ICONE.check, '#0e9f6e'), destaque:true, medidor: anel(C.taxa_automatica_pct, '#1f4e8c'),
-     sub: num.format(C.conciliados + C.resolvidos) + ' de ' + num.format(C.itens) + ' itens'},
-    {rotulo:'Itens conciliados', valor: num.format(C.conciliados),
-     icone: icone(ICONE.doc, '#1f4e8c'),
-     sub: 'casamento exato de chave, valor e data'},
-    {rotulo:'Exceções abertas', valor: num.format(C.excecoes),
+    {rotulo:'Fechamento da conciliação', valor: nf2.format(C.taxa_fechamento_pct) + '%',
+     icone: icone(ICONE.check, '#0e9f6e'), destaque:true, medidor: anel(C.taxa_fechamento_pct, '#1f4e8c'),
+     sub: nf2.format(C.taxa_automatica_pct) + '% casados + ' + nf2.format(C.taxa_classificada_pct) +
+          '% classificados'},
+    {rotulo:'Divergências', valor: num.format(C.divergencias),
+     icone: icone(ICONE.lupa, '#d9880f'),
+     sub: brl2.format(C.valor_divergencias) + ' com categoria e justificativa'},
+    {rotulo:'Sem explicação', valor: num.format(C.sem_explicacao),
      icone: icone(ICONE.alerta, '#c8443a'),
-     sub: brl2.format(C.valor_excecoes) + ' de impacto'},
-    {rotulo:'Valor a recuperar', valor: brl.format(C.valor_a_recuperar),
-     icone: icone(ICONE.moeda, '#d9880f'),
-     sub: 'MDR, divergência, duplicidade e baixa parcial'},
+     sub: 'itens que chegariam ao analista sem diagnóstico'},
+    {rotulo:'Casamento exato', valor: nf2.format(C.taxa_exata_pct) + '%',
+     icone: icone(ICONE.doc, '#1f4e8c'),
+     sub: num.format(C.conciliados) + ' de ' + num.format(C.itens) + ' itens, chave e valor'},
     {rotulo:'Resíduo de centavo', valor: brl2.format(C.residuo.valor),
      icone: icone(ICONE.centavo, '#6b4fa8'),
      sub: num.format(C.residuo.itens) + ' itens dentro da tolerância'}
@@ -625,6 +672,19 @@
     DUPLICIDADE_ESTORNADA:'Captura repetida já estornada'
   };
   var CORES = {alta:'#c8443a', media:'#d9880f', baixa:'#98a2b3'};
+  var CORES_CAT = {
+    COBRANCA_INDEVIDA:'#c8443a', RECEBIMENTO_INDEVIDO:'#d9880f',
+    RECEBIMENTO_NAO_REALIZADO:'#6b4fa8', PAGAMENTO_INDEVIDO:'#1f4e8c',
+    RESIDUO_CENTAVOS:'#98a2b3'
+  };
+  var CLASSE_CAT = {
+    COBRANCA_INDEVIDA:'cobranca', RECEBIMENTO_INDEVIDO:'receb',
+    RECEBIMENTO_NAO_REALIZADO:'naoreal', PAGAMENTO_INDEVIDO:'pagto', RESIDUO_CENTAVOS:'resid'
+  };
+  function tagCategoria(item) {
+    return '<span class="tag cat ' + (CLASSE_CAT[item.categoria] || '') + '">' +
+      (item.rotulo_categoria || item.rotulo || item.categoria) + '</span>';
+  }
 
   function serieDiaria() {
     var S = D.serie_diaria;
@@ -712,12 +772,12 @@
       type:'bar',
       data:{labels: tipos.map(function (t) { return NOMES[t.tipo] || t.tipo; }),
             datasets:[{data: tipos.map(function (t) { return t.valor; }),
-                       backgroundColor: tipos.map(function (t) { return CORES[t.prioridade] || '#98a2b3'; }),
+                       backgroundColor: tipos.map(function (t) { return CORES_CAT[t.categoria] || '#98a2b3'; }),
                        borderRadius:3, barPercentage:.74}]},
       options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
         plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
           var t = tipos[c.dataIndex];
-          return brl2.format(t.valor) + ' · ' + t.quantidade + ' caso(s)';}}}},
+          return brl2.format(t.valor) + ' · ' + t.quantidade + ' caso(s) · ' + (t.rotulo_categoria || '');}}}},
         scales:{
           x:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
              ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return milhar(v); }}},
@@ -800,9 +860,31 @@
     }));
   }
 
+  function montarCategorias() {
+    var dados = reais.slice().sort(function (a, b) { return b.valor - a.valor; });
+    return registrar(new Chart(document.getElementById('c-categorias'), {
+      type:'bar',
+      data:{labels: dados.map(function (c) { return c.rotulo; }),
+            datasets:[{data: dados.map(function (c) { return c.valor; }),
+                       backgroundColor: dados.map(function (c) { return CORES_CAT[c.categoria]; }),
+                       borderRadius:3, barPercentage:.7}]},
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          var d = dados[c.dataIndex];
+          return brl2.format(d.valor) + ' · ' + d.itens + ' item(ns) · ' + d.sentido_rotulo;}}}},
+        scales:{
+          x:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return milhar(v); }}},
+          y:{grid:{display:false}, border:{display:false},
+             ticks:{font:{size:11}, color:'#344054', autoSkip:false}}
+        }}
+    }));
+  }
+
   function desenhar() {
     graficos.forEach(function (g) { g.destroy(); });
     graficos = [];
+    montarCategorias();
     montarDiario();
     montarExcecoesDia();
     montarTaxa();
@@ -820,7 +902,7 @@
     return '<div class="fase-linha">' +
       '<div class="nome">' + NOME_FASE[f.fase] + '<small>' + num.format(f.itens) + ' itens · ' +
       num.format(f.conciliados) + ' exatos, ' + num.format(f.resolvidos) + ' resolvidos, ' +
-      num.format(f.excecoes) + ' exceções</small></div>' +
+      num.format(f.excecoes) + ' divergências</small></div>' +
       '<div class="taxa">' + nf2.format(f.taxa) + '%</div>' +
       '<div class="barra">' +
         '<i class="ok" style="width:' + (100 * f.conciliados / total).toFixed(2) + '%"></i>' +
@@ -857,7 +939,7 @@
     var cartoes = [
       {rotulo: linha ? tituloValor(dimensaoAtiva, valorAtivo) : 'Todos', valor: nf2.format(alvo.taxa) + '%',
        nota: num.format(alvo.conciliados + alvo.resolvidos) + ' de ' + num.format(alvo.itens) + ' itens'},
-      {rotulo: 'Exceções', valor: num.format(alvo.excecoes), nota: brl.format(alvo.valor_aberto) + ' de impacto'},
+      {rotulo: 'Divergências', valor: num.format(alvo.excecoes), nota: brl.format(alvo.valor_aberto) + ' de impacto'},
       {rotulo: 'Transações', valor: num.format(alvo.transacoes || 0), nota: brl.format(alvo.valor_bruto || 0) + ' de bruto'},
       {rotulo: 'MDR efetivo', valor: alvo.mdr_pct == null ? '—' : nf2.format(alvo.mdr_pct) + '%',
        nota: alvo.contratos ? 'contrato: ' + Object.keys(alvo.contratos).map(function (k) {
@@ -875,8 +957,8 @@
     }).join(''));
 
     var colunas = dimensaoAtiva === 'banco'
-      ? ['Banco', 'Lançamentos', 'Itens', 'Exceções', 'Taxa', 'Valor conciliado']
-      : ['Adquirente', 'Transações', 'Valor bruto', 'MDR efetivo', 'Itens', 'Exceções', 'Taxa'];
+      ? ['Banco', 'Lançamentos', 'Itens', 'Divergências', 'Taxa', 'Valor conciliado']
+      : ['Adquirente', 'Transações', 'Valor bruto', 'MDR efetivo', 'Itens', 'Divergências', 'Taxa'];
     elo('#t-dimensao-head', colunas.map(function (c) { return '<th>' + c + '</th>'; }).join(''));
 
     document.querySelector('#t-dimensao tbody').innerHTML = dim.dados.map(function (r) {
@@ -941,33 +1023,64 @@
   preencher('ap', D.contas.ap);
   preencher('ar', D.contas.ar);
 
-  /* ---------- fila de exceções ---------- */
-  var ROTULO_PRIORIDADE = {alta:'alta', media:'média', baixa:'baixa'};
-  var fila = D.excecoes_destaque;
-  document.getElementById('fila-total').textContent =
-    num.format(C.excecoes) + ' no período · maiores impactos abaixo';
+  /* ---------- categorias de divergência ---------- */
+  var CATS = D.divergencias.por_categoria;
+  var reais = CATS.filter(function (c) { return c.categoria !== 'RESIDUO_CENTAVOS'; });
+  document.getElementById('cat-total').textContent =
+    num.format(D.divergencias.itens) + ' itens · ' + brl2.format(D.divergencias.valor) + ' de impacto';
 
-  function desenharFila(prioridade) {
+  document.querySelector('#t-categorias tbody').innerHTML = CATS.map(function (c) {
+    return '<tr><td class="celula-cat">' + tagCategoria(c) +
+      '<small>' + c.definicao + '</small></td>' +
+      '<td>' + num.format(c.itens) + '</td>' +
+      '<td>' + brl2.format(c.valor) + '</td>' +
+      '<td>' + c.sentido_rotulo + '</td></tr>';
+  }).join('');
+
+  elo('#sentidos', D.divergencias.por_sentido.map(function (s) {
+    return '<span>' + s.rotulo + ': <b>' + num.format(s.itens) + '</b> itens · ' +
+      brl2.format(s.valor) + '</span>';
+  }).join(''));
+
+  /* ---------- fila de divergências classificadas ---------- */
+  var fila = D.divergencias.itens_detalhe;
+  document.getElementById('fila-total').textContent =
+    num.format(D.divergencias.itens) + ' no período · ' + brl2.format(D.divergencias.valor) +
+    ' de impacto';
+
+  function desenharFila(categoria) {
     var linhas = fila.filter(function (e) {
-      return prioridade === 'todas' || e.prioridade === prioridade;
+      return categoria === 'todas' || e.categoria === categoria;
     });
     document.querySelector('#t-excecoes tbody').innerHTML = linhas.map(function (e) {
-      return '<tr><td>' + (NOMES[e.tipo] || e.tipo) + '</td>' +
+      return '<tr><td>' + tagCategoria(e) + '</td>' +
+        '<td>' + (NOMES[e.tipo] || e.tipo) + '</td>' +
         '<td class="mono">' + e.chave + '</td><td>' + dataBR(e.data) + '</td>' +
         '<td>' + brl2.format(Math.abs(e.valor)) + '</td>' +
-        '<td><span class="tag ' + e.prioridade + '">' + ROTULO_PRIORIDADE[e.prioridade] + '</span></td>' +
-        '<td>' + (e.acao || '') + '</td></tr>';
-    }).join('') || '<tr><td colspan="6">Nenhuma exceção nessa prioridade entre as maiores.</td></tr>';
+        '<td class="just">' + e.justificativa + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">Nenhuma divergência nessa categoria.</td></tr>';
   }
-  desenharFila('todas');
-  Array.prototype.forEach.call(document.querySelectorAll('.filtro'), function (botao) {
-    botao.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.filtro'), function (outro) {
-        outro.setAttribute('aria-pressed', String(outro === botao));
-      });
-      desenharFila(botao.getAttribute('data-prioridade'));
+
+  function desenharFiltrosFila() {
+    var botoes = ['<button class="filtro" data-categoria="todas" aria-pressed="true">Todas (' +
+      fila.length + ')</button>'];
+    reais.forEach(function (c) {
+      if (!c.itens) return;
+      botoes.push('<button class="filtro" data-categoria="' + c.categoria + '" aria-pressed="false">' +
+        c.rotulo + ' (' + c.itens + ')</button>');
     });
-  });
+    elo('#filtros', botoes.join(''));
+    Array.prototype.forEach.call(document.querySelectorAll('#filtros .filtro'), function (botao) {
+      botao.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('#filtros .filtro'), function (outro) {
+          outro.setAttribute('aria-pressed', String(outro === botao));
+        });
+        desenharFila(botao.getAttribute('data-categoria'));
+      });
+    });
+  }
+  desenharFiltrosFila();
+  desenharFila('todas');
 
   /* ---------- desenho e resize ---------- */
   desenhar();

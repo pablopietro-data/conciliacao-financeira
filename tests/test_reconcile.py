@@ -9,6 +9,11 @@ Os outros testes cobrem o que sustenta o resultado: nenhum lançamento do extrat
 sem classificação, nenhuma exceção abaixo da tolerância, soma dos lotes, saldo do
 extrato e resíduo de centavo registrado.
 
+A camada de divergências tem teste próprio, porque é ela que sustenta o número
+de fechamento: todo item que não casa precisa sair com categoria, sentido e
+justificativa, e nenhum defeito plantado pode virar "resíduo de centavo" só
+para a taxa subir.
+
 Uso: python -m unittest discover -s tests
 """
 
@@ -154,6 +159,83 @@ class TesteConciliacao(unittest.TestCase):
         for item in self.conciliacao.itens:
             if item.tipo == "PAGAMENTO_SEM_EXTRATO":
                 self.assertEqual(reconcile.prioridade(item.tipo, item.impacto), "alta")
+
+    # ------------------------------------------------ divergências classificadas
+    def test_toda_divergencia_tem_categoria_sentido_e_justificativa(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.status != "excecao":
+                continue
+            with self.subTest(chave=item.chave, tipo=item.tipo):
+                self.assertIn(item.categoria, reconcile.CATEGORIAS,
+                              "exceção sem categoria: a fila volta a chegar como 'não bateu'")
+                self.assertIn(item.sentido, reconcile.SENTIDOS)
+                self.assertTrue(item.justificativa, "divergência sem justificativa")
+                self.assertIn("R$", item.justificativa, "justificativa sem o valor que a sustenta")
+
+    def test_nenhum_defeito_plantado_virou_residuo(self) -> None:
+        """Resíduo é centavo de arredondamento, não defeito: se um defeito cair lá, a taxa subiu mentindo."""
+        for item in self.conciliacao.itens:
+            if item.status != "excecao":
+                continue
+            with self.subTest(chave=item.chave, tipo=item.tipo):
+                if abs(item.impacto) > reconcile.LIMITE_RESIDUO:
+                    self.assertNotEqual("RESIDUO_CENTAVOS", item.categoria)
+
+    def test_categoria_segue_o_sinal_do_dinheiro(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.tipo != "VALOR_DIVERGENTE":
+                continue
+            with self.subTest(chave=item.chave):
+                esperado = ("RECEBIMENTO_INDEVIDO" if item.impacto > 0
+                            else "RECEBIMENTO_NAO_REALIZADO")
+                self.assertEqual(esperado, item.categoria)
+        for item in self.conciliacao.itens:
+            if item.tipo == "MDR_DIVERGENTE":
+                self.assertEqual("COBRANCA_INDEVIDA", item.categoria)
+            if item.tipo == "PAGAMENTO_SEM_TITULO":
+                self.assertEqual("PAGAMENTO_INDEVIDO", item.categoria)
+
+    def test_residuo_de_centavo_vira_categoria(self) -> None:
+        item = reconcile.Item(fase="venda_acquirer", chave="X", data=None, referencia="",
+                              meio="Pix", valor_esperado=Decimal("10.00"),
+                              valor_encontrado=Decimal("10.02"), impacto=Decimal("0.02"))
+        self.assertEqual("RESIDUO_CENTAVOS", reconcile.categoria_do_item(item))
+        residuo = [c for c in self.resumo["divergencias"]["por_categoria"]
+                   if c["categoria"] == "RESIDUO_CENTAVOS"][0]
+        self.assertEqual(self.resumo["conciliacao"]["residuo"]["itens"], residuo["itens"])
+        self.assertEqual(self.resumo["conciliacao"]["residuo"]["valor"], residuo["valor"])
+
+    def test_categorias_fecham_com_o_total_de_divergencias(self) -> None:
+        divergencias = self.resumo["divergencias"]
+        reais = [c for c in divergencias["por_categoria"] if c["categoria"] != "RESIDUO_CENTAVOS"]
+        self.assertEqual(divergencias["itens"], sum(c["itens"] for c in reais))
+        self.assertEqual(divergencias["valor"],
+                         float(reconcile.q2(sum(Decimal(str(c["valor"])) for c in reais))))
+        self.assertEqual(divergencias["itens"], len(divergencias["itens_detalhe"]))
+        self.assertEqual(divergencias["itens"],
+                         self.resumo["conciliacao"]["excecoes"],
+                         "toda exceção tem que sair classificada")
+
+    def test_fechamento_cobre_todos_os_itens(self) -> None:
+        conciliacao = self.resumo["conciliacao"]
+        self.assertEqual(0, conciliacao["sem_explicacao"])
+        self.assertGreaterEqual(conciliacao["taxa_fechamento_pct"], 99.91)
+        self.assertLessEqual(conciliacao["taxa_fechamento_pct"], 100.0)
+        self.assertEqual(conciliacao["itens"],
+                         conciliacao["conciliados"] + conciliacao["resolvidos"]
+                         + conciliacao["divergencias"])
+        self.assertGreater(conciliacao["taxa_fechamento_pct"],
+                           conciliacao["taxa_automatica_pct"],
+                           "classificar a divergência tem que melhorar o fechamento")
+
+    def test_sentido_diz_o_que_fazer(self) -> None:
+        for item in self.conciliacao.itens:
+            if item.status != "excecao":
+                continue
+            if item.sentido in ("a_recuperar", "a_devolver", "a_cobrar", "a_apurar"):
+                continue
+            self.assertEqual("RESIDUO_CENTAVOS", item.categoria,
+                             f"{item.chave}: sentido {item.sentido} sem categoria de resíduo")
 
     def test_saldo_do_extrato_fecha(self) -> None:
         with (RAIZ / "data" / "extrato_bancario.csv").open(encoding="utf-8", newline="") as arquivo:

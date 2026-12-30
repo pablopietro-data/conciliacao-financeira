@@ -1,4 +1,4 @@
-"""Motor de conciliação v2: venda x acquirer x extrato, e contas a pagar/receber.
+"""Motor de conciliação v3: venda x acquirer x extrato, e contas a pagar/receber.
 
 O que mudou em relação à primeira versão:
 
@@ -11,7 +11,10 @@ O que mudou em relação à primeira versão:
   - toda diferença abaixo da tolerância fica registrada em out/residuo.csv:
     centavo que sobra tem nome e origem;
   - todo lançamento do extrato termina classificado (conciliado, exceção ou
-    fora do escopo), e o resumo publica essa cobertura.
+    fora do escopo), e o resumo publica essa cobertura;
+  - o que não fecha sai classificado: categoria, sentido e justificativa com os
+    números do próprio item, para a fila chegar pronta ao analista em vez de
+    chegar como "não bateu".
 
 Regras, tolerâncias e contrato de MDR ficam todos neste arquivo.
 
@@ -113,6 +116,80 @@ PRIORIDADE_FIXA = {
     "TRANSACAO_SEM_VENDA": "alta",
 }
 
+# ---------------------------------------------------------- divergências (v3)
+# Item que não casa não é "não bateu". Toda exceção sai da fila com categoria,
+# sentido e justificativa: a categoria diz o que a diferença é, o sentido diz o
+# que fazer com ela e a justificativa carrega o número que sustenta a
+# classificação. Exceção sem categoria é falha do motor, e o teste falha se
+# aparecer uma.
+LIMITE_RESIDUO = Decimal("0.05")   # abaixo disso é centavo, não divergência
+
+CATEGORIAS = {
+    "RESIDUO_CENTAVOS": {
+        "rotulo": "Resíduo de centavos",
+        "sentido": "absorvido",
+        "definicao": "diferença de centavo dentro da tolerância, absorvida e registrada",
+        "acao": "Nada a fazer: a diferença está dentro da tolerância e sai no extrato de resíduo.",
+    },
+    "COBRANCA_INDEVIDA": {
+        "rotulo": "Cobrança indevida",
+        "sentido": "a_recuperar",
+        "definicao": "o adquirente cobrou acima do contrato, cobrou duas vezes ou não devolveu o estorno",
+        "acao": "Contestar com o adquirente e pedir a devolução do valor.",
+    },
+    "RECEBIMENTO_INDEVIDO": {
+        "rotulo": "Recebimento indevido",
+        "sentido": "a_devolver",
+        "definicao": "entrou dinheiro sem venda, sem lote ou sem título que o justifique",
+        "acao": "Identificar a origem antes de reconhecer a receita; sem lastro, devolver.",
+    },
+    "RECEBIMENTO_NAO_REALIZADO": {
+        "rotulo": "Recebimento não realizado",
+        "sentido": "a_cobrar",
+        "definicao": "o dinheiro era para ter entrado e não entrou, ou entrou a menor",
+        "acao": "Cobrar do adquirente ou do cliente e acompanhar até o crédito.",
+    },
+    "PAGAMENTO_INDEVIDO": {
+        "rotulo": "Pagamento indevido",
+        "sentido": "a_recuperar",
+        "definicao": "saiu dinheiro sem título, saiu a maior, ou o título foi baixado sem o débito",
+        "acao": "Apurar o débito e pedir a devolução do que saiu sem lastro.",
+    },
+}
+
+SENTIDOS = {
+    "a_recuperar": "A recuperar",
+    "a_devolver": "A devolver",
+    "a_cobrar": "A cobrar",
+    "a_apurar": "A apurar",
+    "absorvido": "Absorvido",
+}
+
+# tipo de exceção -> categoria. O que depende do sinal do impacto (valor
+# capturado para mais ou para menos) é decidido em categoria_do_item.
+CATEGORIA_POR_TIPO = {
+    "MDR_DIVERGENTE": "COBRANCA_INDEVIDA",
+    "DUPLICIDADE": "COBRANCA_INDEVIDA",
+    "ESTORNO_NAO_REPASSADO": "COBRANCA_INDEVIDA",
+    "TRANSACAO_SEM_VENDA": "RECEBIMENTO_INDEVIDO",
+    "RECEBIMENTO_SEM_TITULO": "RECEBIMENTO_INDEVIDO",
+    "REPASSE_SEM_ORIGEM": "RECEBIMENTO_INDEVIDO",
+    "VENDA_SEM_TRANSACAO": "RECEBIMENTO_NAO_REALIZADO",
+    "REPASSE_NAO_IDENTIFICADO": "RECEBIMENTO_NAO_REALIZADO",
+    "REPASSE_VALOR_DIVERGENTE": "RECEBIMENTO_NAO_REALIZADO",
+    "BAIXA_PARCIAL": "RECEBIMENTO_NAO_REALIZADO",
+    "RECEBIMENTO_SEM_EXTRATO": "RECEBIMENTO_NAO_REALIZADO",
+    "PAGAMENTO_SEM_TITULO": "PAGAMENTO_INDEVIDO",
+    "PAGAMENTO_SEM_EXTRATO": "PAGAMENTO_INDEVIDO",
+    "LOTE_DIVERGENTE": "PAGAMENTO_INDEVIDO",
+}
+
+# casos em que ainda não se sabe se o dinheiro saiu: vão para "a apurar"
+SENTIDO_POR_TIPO = {
+    "PAGAMENTO_SEM_EXTRATO": "a_apurar",
+    "RECEBIMENTO_SEM_EXTRATO": "a_apurar",
+}
+
 
 def q2(valor) -> Decimal:
     return Decimal(valor).quantize(CENTAVO, rounding=ROUND_HALF_UP)
@@ -121,6 +198,11 @@ def q2(valor) -> Decimal:
 def dec(texto: str) -> Decimal:
     texto = (texto or "").strip()
     return Decimal(texto) if texto else Decimal("0")
+
+
+def pct_txt(valor) -> str:
+    """Taxa em porcentagem com vírgula decimal: 0.0409 vira 4,09%."""
+    return f"{Decimal(valor) * 100:.2f}".replace(".", ",") + "%"
 
 
 def data(texto: str) -> date | None:
@@ -197,6 +279,10 @@ class Item:
     adquirente: str = ""
     bandeira: str = ""
     banco: str = ""
+    detalhe: str = ""         # número que sustenta a classificação, quando existe
+    categoria: str = ""       # o que a diferença é (só em exceção)
+    sentido: str = ""         # o que fazer com ela
+    justificativa: str = ""   # o número que sustenta a classificação
 
     @property
     def diferenca(self) -> Decimal:
@@ -242,6 +328,86 @@ def classificar(lancamento: Lancamento) -> str:
     if texto.startswith("TARIFA") or texto.startswith("IOF") or texto.startswith("RENDIMENTO"):
         return "bancario"
     return "outro"
+
+
+def categoria_do_item(item: Item) -> str:
+    """Diz a que família a divergência pertence, olhando o tipo e o sinal.
+
+    O mesmo tipo pode cair em categorias diferentes conforme o dinheiro andou:
+    valor capturado acima do vendido é dinheiro que entrou sem lastro
+    (recebimento indevido); capturado abaixo é dinheiro que não entrou
+    (recebimento não realizado).
+    """
+    if abs(item.impacto) <= LIMITE_RESIDUO:
+        return "RESIDUO_CENTAVOS"
+    if item.tipo == "VALOR_DIVERGENTE":
+        return "RECEBIMENTO_INDEVIDO" if item.impacto > 0 else "RECEBIMENTO_NAO_REALIZADO"
+    return CATEGORIA_POR_TIPO.get(item.tipo, "")
+
+
+def justificar(item: Item) -> str:
+    """Escreve, com os números do próprio item, por que ele está nessa categoria.
+
+    É o que o analista leria se abrisse o caso: valor, data, contraparte e o que
+    fazer. Sem isso a fila chega como "não bateu" e o trabalho de investigação
+    que o motor já fez é refeito à mão.
+    """
+    valor = brl(abs(item.impacto))
+    quando = item.data.strftime("%d/%m") if item.data else "no período"
+    encontrado = brl(item.valor_encontrado) if item.valor_encontrado is not None else ""
+    esperado = brl(item.valor_esperado)
+    adquirente = item.adquirente or "o adquirente"
+
+    if item.tipo == "MDR_DIVERGENTE":
+        taxa = f" ({item.detalhe})" if item.detalhe else ""
+        return (f"{adquirente} cobrou MDR acima do contrato em {item.meio.lower()} de {esperado} "
+                f"em {quando}{taxa}: {valor} acima do contratado, a recuperar.")
+    if item.tipo == "DUPLICIDADE":
+        return (f"Mesma venda capturada {len(item.partes) or 2}x em {quando}: "
+                f"{valor} cobrados a mais, pedir o estorno da captura repetida.")
+    if item.tipo == "ESTORNO_NAO_REPASSADO":
+        return (f"Chargeback de {valor} registrado em {quando} sem débito compensado no extrato: "
+                f"a cobrança ficou com o lojista.")
+    if item.tipo == "VALOR_DIVERGENTE":
+        sentido = "acima do vendido, a devolver ou estornar" if item.impacto > 0 \
+            else "a menor, a cobrar do adquirente"
+        return (f"Venda de {esperado} capturada por {encontrado} em {quando}: "
+                f"{valor} {sentido}.")
+    if item.tipo == "TRANSACAO_SEM_VENDA":
+        return (f"Transação de {encontrado} capturada em {quando} sem venda no sistema: "
+                f"entrou dinheiro sem lastro de venda.")
+    if item.tipo == "VENDA_SEM_TRANSACAO":
+        return (f"Venda aprovada em {quando} por {esperado} sem captura no arquivo do adquirente: "
+                f"{valor} que não vão cair sem cobrança.")
+    if item.tipo == "REPASSE_NAO_IDENTIFICADO":
+        atraso = (DATA_CORTE - item.data).days if item.data else 0
+        return (f"Lote de {esperado} vencido há {atraso} dias sem crédito no extrato: "
+                f"{valor} a localizar com o adquirente.")
+    if item.tipo == "REPASSE_VALOR_DIVERGENTE":
+        return (f"Lote de {esperado} creditado por {encontrado} em {quando}: "
+                f"{valor} a menor no repasse.")
+    if item.tipo == "REPASSE_SEM_ORIGEM":
+        return (f"Crédito de {esperado} em {quando} sem lote no arquivo do adquirente: "
+                f"recebimento sem lastro.")
+    if item.tipo == "PAGAMENTO_SEM_TITULO":
+        return (f"Débito de {esperado} em {quando} sem título a pagar correspondente: "
+                f"saiu dinheiro sem lastro.")
+    if item.tipo == "PAGAMENTO_SEM_EXTRATO":
+        return (f"Título {item.chave} baixado como pago ({esperado}) sem débito no extrato: "
+                f"conferir antes de pagar de novo.")
+    if item.tipo == "RECEBIMENTO_SEM_TITULO":
+        return (f"Crédito de {esperado} em {quando} sem título a receber: "
+                f"entrou dinheiro sem lastro.")
+    if item.tipo == "RECEBIMENTO_SEM_EXTRATO":
+        return (f"Título {item.chave} baixado como recebido ({esperado}) sem crédito no extrato: "
+                f"a baixa não tem comprovante.")
+    if item.tipo == "BAIXA_PARCIAL":
+        return (f"Título de {esperado} recebido só em {encontrado} em {quando}: "
+                f"{valor} ainda em aberto.")
+    if item.tipo == "LOTE_DIVERGENTE":
+        return (f"Lote de pagamento saiu por {encontrado} contra {esperado} da soma dos títulos: "
+                f"{valor} pagos a mais.")
+    return item.observacao
 
 
 class Conciliacao:
@@ -366,8 +532,11 @@ class Conciliacao:
                 item.impacto = q2(fee_esperado - fee_cobrado)
                 item.observacao = (f"MDR cobrado R$ {fee_cobrado} contra R$ {fee_esperado} "
                                    f"do contrato {adquirente} "
-                                   f"({dec(transacao['mdr_pct']):.2%} x "
-                                   f"{MDR_CONTRATO[adquirente][transacao['modalidade']]:.2%})")
+                                   f"({pct_txt(dec(transacao['mdr_pct']))} x "
+                                   f"{pct_txt(MDR_CONTRATO[adquirente][transacao['modalidade']])})")
+                item.detalhe = (f"{pct_txt(dec(transacao['mdr_pct']))} cobrado contra "
+                                f"{pct_txt(MDR_CONTRATO[adquirente][transacao['modalidade']])} "
+                                f"do contrato")
             elif diferenca_fee < -TOLERANCIA_VALOR:
                 item.status = "resolvido"
                 item.tipo = "MDR_A_FAVOR"
@@ -1018,6 +1187,25 @@ class Conciliacao:
         self.conciliar_chargebacks()
         self.conciliar_ap()
         self.conciliar_ar()
+        self.classificar_divergencias()
+
+    # ------------------------------------------------- fase 6: o que sobrou
+    def classificar_divergencias(self) -> None:
+        """Dá nome, sentido e justificativa a cada item que não fechou.
+
+        Roda depois de todas as fases, porque só no fim se sabe o que sobrou.
+        Não mexe no estado do item: exceção continua exceção. O que muda é que
+        ela deixa de chegar ao analista como "não bateu" e passa a chegar com o
+        diagnóstico que o motor já tinha como fazer.
+        """
+        for item in self.itens:
+            if item.status != "excecao":
+                continue
+            categoria = categoria_do_item(item)
+            item.categoria = categoria
+            item.sentido = SENTIDO_POR_TIPO.get(item.tipo) \
+                or CATEGORIAS.get(categoria, {}).get("sentido", "")
+            item.justificativa = justificar(item)
 
     def resumo(self) -> dict:
         itens = self.itens
@@ -1052,6 +1240,62 @@ class Conciliacao:
         residuos = [i for i in conciliados if abs(i.residuo) > 0]
         valor_residuo = q2(sum(abs(i.residuo) for i in residuos))
 
+        # --------------------------------------------------------- divergências
+        divergencias = [i for i in excecoes if i.categoria]
+        sem_explicacao = [i for i in excecoes if not i.categoria]
+        valor_divergencias = q2(sum(abs(i.impacto) for i in divergencias))
+        taxa_classificada = pct(len(divergencias), total)
+        fechados = len(conciliados) + len(resolvidos) + len(divergencias)
+        taxa_fechamento = round(100 * fechados / total, 2) if total else 0.0
+
+        por_categoria = []
+        for chave, meta in CATEGORIAS.items():
+            if chave == "RESIDUO_CENTAVOS":
+                grupo, valor_grupo = residuos, valor_residuo
+            else:
+                grupo = [i for i in divergencias if i.categoria == chave]
+                valor_grupo = q2(sum(abs(i.impacto) for i in grupo))
+            por_categoria.append({
+                "categoria": chave,
+                "rotulo": meta["rotulo"],
+                "definicao": meta["definicao"],
+                "acao": meta["acao"],
+                "sentido": meta["sentido"],
+                "sentido_rotulo": SENTIDOS.get(meta["sentido"], ""),
+                "itens": len(grupo),
+                "valor": float(valor_grupo),
+                "tipos": sorted({i.tipo for i in grupo}),
+            })
+
+        por_sentido = []
+        for chave, rotulo in SENTIDOS.items():
+            if chave == "absorvido":
+                continue
+            grupo = [i for i in divergencias if i.sentido == chave]
+            por_sentido.append({
+                "sentido": chave, "rotulo": rotulo, "itens": len(grupo),
+                "valor": float(q2(sum(abs(i.impacto) for i in grupo))),
+            })
+
+        # o valor a recuperar agora sai do sentido, não de uma lista de tipos
+        valor_a_recuperar = q2(sum(abs(i.impacto) for i in divergencias
+                                   if i.sentido == "a_recuperar"))
+
+        divergencias_detalhe = [{
+            "categoria": i.categoria,
+            "rotulo_categoria": CATEGORIAS[i.categoria]["rotulo"],
+            "sentido": i.sentido,
+            "sentido_rotulo": SENTIDOS.get(i.sentido, ""),
+            "tipo": i.tipo,
+            "fase": i.fase,
+            "chave": i.chave,
+            "data": i.data.isoformat() if i.data else "",
+            "valor": float(q2(i.impacto)),
+            "prioridade": prioridade(i.tipo, i.impacto),
+            "justificativa": i.justificativa,
+            "acao": EXCECOES.get(i.tipo, ""),
+        } for i in sorted(divergencias, key=lambda i: -abs(i.impacto))]
+
         por_fase = []
         for fase in FASES:
             do_fase = [i for i in conciliaveis if i.fase == fase]
@@ -1065,6 +1309,10 @@ class Conciliacao:
                 "excecoes": len(do_fase) - len(ok) - len(resolvido),
                 "taxa_exata": pct(len(ok), len(do_fase)),
                 "taxa": pct(len(ok) + len(resolvido), len(do_fase)),
+                "divergencias": len([i for i in do_fase if i.status == "excecao" and i.categoria]),
+                "taxa_fechamento": round(100 * (len(ok) + len(resolvido) + len(
+                    [i for i in do_fase if i.status == "excecao" and i.categoria]))
+                    / len(do_fase), 2) if do_fase else 0.0,
                 "valor_conciliado": float(q2(sum(i.valor_esperado for i in ok))),
                 "valor_resolvido": float(q2(sum(i.valor_esperado for i in resolvido))),
             })
@@ -1090,6 +1338,12 @@ class Conciliacao:
             return saida
 
         excecoes_por_tipo = agrupar(excecoes, EXCECOES)
+        for linha in excecoes_por_tipo:
+            exemplo = next((i for i in excecoes if i.tipo == linha["tipo"]), None)
+            linha["categoria"] = exemplo.categoria if exemplo else ""
+            linha["rotulo_categoria"] = CATEGORIAS.get(linha["categoria"], {}).get("rotulo", "")
+            linha["sentido"] = exemplo.sentido if exemplo else ""
+            linha["justificativa"] = exemplo.justificativa if exemplo else ""
         resolucoes_por_tipo = agrupar(resolvidos, RESOLUCOES, usar_esperado=True)
 
         destaques = sorted(excecoes, key=lambda i: -abs(i.impacto))[:12]
@@ -1099,6 +1353,9 @@ class Conciliacao:
             "referencia": i.referencia, "valor": float(q2(i.impacto)),
             "prioridade": prioridade(i.tipo, i.impacto),
             "acao": EXCECOES.get(i.tipo, ""),
+            "categoria": i.categoria,
+            "rotulo_categoria": CATEGORIAS.get(i.categoria, {}).get("rotulo", ""),
+            "justificativa": i.justificativa,
         } for i in destaques]
 
         # por meio de pagamento, com MDR contratado x efetivo
@@ -1110,11 +1367,17 @@ class Conciliacao:
             registro = por_meio.setdefault(modalidade, {
                 "modalidade": modalidade, "meio": ROTULO_MEIO[modalidade], "transacoes": 0,
                 "valor_bruto": Decimal("0"), "mdr_fee": Decimal("0"), "valor_liquido": Decimal("0"),
+                "mdr_contratado": Decimal("0"),
             })
             registro["transacoes"] += 1
             registro["valor_bruto"] += dec(transacao["valor_bruto"])
             registro["mdr_fee"] += dec(transacao["mdr_fee"])
             registro["valor_liquido"] += dec(transacao["valor_liquido"])
+            # quanto o contrato do adquirente manda cobrar nesta modalidade
+            taxa = MDR_CONTRATO.get(transacao.get("adquirente") or ADQUIRENTE_PADRAO, {}) \
+                .get(modalidade)
+            if taxa:
+                registro["mdr_contratado"] += q2(dec(transacao["valor_bruto"]) * taxa)
         meios = []
         for registro in por_meio.values():
             bruto = registro["valor_bruto"]
@@ -1126,6 +1389,8 @@ class Conciliacao:
                 "valor_liquido": float(q2(registro["valor_liquido"])),
                 "mdr_valor": float(q2(registro["mdr_fee"])),
                 "mdr_pct": round(float(100 * registro["mdr_fee"] / bruto), 2) if bruto else 0.0,
+                "contratado_pct": round(float(100 * registro["mdr_contratado"] / bruto), 2)
+                if bruto and registro["mdr_contratado"] else 0.0,
             })
         meios.sort(key=lambda x: -x["valor_bruto"])
 
@@ -1323,7 +1588,7 @@ class Conciliacao:
                 "data_corte": DATA_CORTE.isoformat(),
                 "moeda": "BRL",
                 "dados": "sintéticos",
-                "versao_motor": "2.0",
+                "versao_motor": "3.0",
             },
             "volumes": {
                 "vendas": len(self.vendas),
@@ -1363,6 +1628,18 @@ class Conciliacao:
                     "valor": float(q2(sum(i.valor_esperado for i in transito))),
                 },
                 "residuo": {"itens": len(residuos), "valor": float(valor_residuo)},
+                "divergencias": len(divergencias),
+                "divergencias_classificadas": len(divergencias) - len(sem_explicacao),
+                "sem_explicacao": len(sem_explicacao),
+                "valor_divergencias": float(valor_divergencias),
+                "taxa_classificada_pct": taxa_classificada,
+                "taxa_fechamento_pct": taxa_fechamento,
+                "valor_a_devolver": float(q2(sum(abs(i.impacto) for i in divergencias
+                                                  if i.sentido == "a_devolver"))),
+                "valor_a_cobrar": float(q2(sum(abs(i.impacto) for i in divergencias
+                                                if i.sentido == "a_cobrar"))),
+                "valor_a_apurar": float(q2(sum(abs(i.impacto) for i in divergencias
+                                                if i.sentido == "a_apurar"))),
             },
             "cobertura": cobertura,
             "por_fase": por_fase,
@@ -1372,6 +1649,15 @@ class Conciliacao:
             "por_banco": por_banco,
             "funil": funil,
             "excecoes_por_tipo": excecoes_por_tipo,
+            "divergencias": {
+                "itens": len(divergencias),
+                "valor": float(valor_divergencias),
+                "classificadas": len(divergencias) - len(sem_explicacao),
+                "sem_explicacao": len(sem_explicacao),
+                "por_categoria": por_categoria,
+                "por_sentido": por_sentido,
+                "itens_detalhe": divergencias_detalhe,
+            },
             "resolucoes_por_tipo": resolucoes_por_tipo,
             "excecoes_destaque": excecoes_destaque,
             "serie_diaria": {
@@ -1413,14 +1699,16 @@ class Conciliacao:
                 })
 
         with (SAIDA / "excecoes.csv").open("w", encoding="utf-8", newline="") as arquivo:
-            campos_excecao = ["tipo", "fase", "chave", "data", "referencia", "valor_esperado",
-                              "valor_encontrado", "impacto", "prioridade", "acao_sugerida",
-                              "regra", "observacao"]
+            campos_excecao = ["categoria", "sentido", "tipo", "fase", "chave", "data",
+                              "referencia", "valor_esperado", "valor_encontrado", "impacto",
+                              "prioridade", "justificativa", "acao_sugerida", "regra", "observacao"]
             escritor = csv.DictWriter(arquivo, fieldnames=campos_excecao)
             escritor.writeheader()
             for item in sorted((i for i in self.itens if i.status == "excecao"),
                                key=lambda i: (-abs(i.impacto), i.tipo)):
                 escritor.writerow({
+                    "categoria": CATEGORIAS.get(item.categoria, {}).get("rotulo", item.categoria),
+                    "sentido": SENTIDOS.get(item.sentido, item.sentido),
                     "tipo": item.tipo,
                     "fase": item.fase,
                     "chave": item.chave,
@@ -1431,6 +1719,7 @@ class Conciliacao:
                     else f"{item.valor_encontrado:.2f}",
                     "impacto": f"{item.impacto:.2f}",
                     "prioridade": prioridade(item.tipo, item.impacto),
+                    "justificativa": item.justificativa,
                     "acao_sugerida": EXCECOES.get(item.tipo, ""),
                     "regra": item.regra,
                     "observacao": item.observacao,
@@ -1500,6 +1789,10 @@ def main() -> None:
     print(f"  exceções               {inteiro(c['excecoes'])}")
     print(f"  taxa exata             {c['taxa_exata_pct']}%")
     print(f"  taxa automática        {c['taxa_automatica_pct']}%")
+    print(f"  divergências           {inteiro(c['divergencias'])} "
+          f"({brl(c['valor_divergencias'])})")
+    print(f"  sem explicação         {inteiro(c['sem_explicacao'])}")
+    print(f"  taxa de fechamento     {c['taxa_fechamento_pct']:.2f}%")
     print(f"  pendências em aberto   {inteiro(c['pendencias']['quantidade'])} "
           f"({brl(c['pendencias']['valor'])})")
     print(f"  em trânsito            {inteiro(c['em_transito']['quantidade'])} "
@@ -1509,6 +1802,10 @@ def main() -> None:
     print(f"  valor em aberto        {brl(c['valor_em_aberto'])}")
     print(f"  cobertura do extrato   {resumo['cobertura']['pct']}% "
           f"({resumo['cobertura']['classificados']}/{resumo['cobertura']['lancamentos']})")
+    print("  divergências por categoria:")
+    for linha in resumo["divergencias"]["por_categoria"]:
+        print(f"    {linha['rotulo']:<28} {linha['itens']:>3}   {brl(linha['valor']):>14}"
+              f"   {linha['sentido_rotulo']}")
     print("  exceções por tipo:")
     for linha in resumo["excecoes_por_tipo"]:
         print(f"    {linha['tipo']:<26} {linha['quantidade']:>3}   {brl(linha['valor']):>14}")
