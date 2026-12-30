@@ -872,8 +872,8 @@ def gerar_ruido(rnd: random.Random) -> list[dict]:
 
 def gravar_csv(nome: str, colunas: list[str], linhas: list[dict]) -> None:
     caminho = DADOS / nome
-    with caminho.open("w", encoding="utf-8", newline="\n") as arquivo:
-        escritor = csv.DictWriter(arquivo, fieldnames=colunas, lineterminator="\n")
+    with caminho.open("w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas)
         escritor.writeheader()
         for linha in linhas:
             registro = {}
