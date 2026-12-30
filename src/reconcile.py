@@ -1,13 +1,19 @@
-"""Motor de conciliação: vendas x acquirer x extrato, e contas a pagar/receber.
+"""Motor de conciliação v2: venda x acquirer x extrato, e contas a pagar/receber.
 
-O motor lê as bases de data/, aplica as regras de conciliação e grava em out/:
+O que mudou em relação à primeira versão:
 
-  conciliacao.csv   um item por objeto conciliado (venda, lote de repasse, título)
-  excecoes.csv      só o que não fechou, com impacto, prioridade e ação sugerida
-  resumo.json       os números que alimentam o dashboard
+  - cada item termina em um de cinco estados: conciliado, resolvido (o motor
+    fechou sozinho e registra como), aberto (pendência de prazo, não de
+    conciliação), excecao (precisa de gente) e em_transito (fora do corte);
+  - o casamento deixou de ser só 1:1. O motor fecha crédito que quita vários
+    títulos, título recebido em partes, lote consolidado pelo acquirer, lote
+    pago em duas partes e chargeback descontado dentro do repasse;
+  - toda diferença abaixo da tolerância fica registrada em out/residuo.csv:
+    centavo que sobra tem nome e origem;
+  - todo lançamento do extrato termina classificado (conciliado, exceção ou
+    fora do escopo), e o resumo publica essa cobertura.
 
-Regras, tolerâncias e o contrato de MDR ficam todos neste arquivo, para quem for
-auditar a conciliação não precisar caçar parâmetro espalhado.
+Regras, tolerâncias e contrato de MDR ficam todos neste arquivo.
 
 Uso: python src/reconcile.py
 """
@@ -29,15 +35,20 @@ CENTAVO = Decimal("0.01")
 DATA_CORTE = date(2026, 12, 28)
 
 # tolerâncias (em reais)
-TOLERANCIA_VALOR = Decimal("0.02")     # diferença de valor na venda
-TOLERANCIA_REPASSE = Decimal("0.05")   # diferença de valor no crédito do lote
-TOLERANCIA_TITULO = Decimal("0.01")    # diferença de valor na baixa de título
-TOLERANCIA_RELATIVA = Decimal("0.02")  # 2%: segunda passada, para achar valor divergente
+TOLERANCIA_VALOR = Decimal("0.02")     # venda x captura
+TOLERANCIA_REPASSE = Decimal("0.05")   # lote x crédito no extrato
+TOLERANCIA_TITULO = Decimal("0.01")    # título x baixa
+TOLERANCIA_RELATIVA = Decimal("0.02")  # 2% na segunda passada do repasse
 
 # janelas (em dias corridos)
 JANELA_REPASSE = 3
 JANELA_BAIXA_ANTES = 3
 JANELA_BAIXA_DEPOIS = 6
+JANELA_CHARGEBACK = 5
+
+# casamento de grupo
+MAX_PARTES = 4          # itens de um lado de um casamento N:N
+LIMITE_BUSCA = 6000     # nós visitados na busca de subconjunto
 
 # contrato de MDR por modalidade (fração do valor bruto)
 MDR_CONTRATADO = {
@@ -48,8 +59,6 @@ MDR_CONTRATADO = {
 }
 FEE_FIXO_BOLETO = Decimal("2.49")
 
-PRAZO = {"pix": 0, "cartao_credito": 30, "cartao_parcelado": 30, "cartao_debito": 1, "boleto": 1}
-
 ROTULO_MEIO = {
     "pix": "Pix",
     "cartao_credito": "Cartão de crédito",
@@ -58,23 +67,39 @@ ROTULO_MEIO = {
     "boleto": "Boleto",
 }
 
-ACAO = {
-    "VENDA_SEM_TRANSACAO": "Reprocessar a captura ou cobrar o cliente por outro meio.",
-    "TRANSACAO_SEM_VENDA": "Identificar a origem no acquirer antes de reconhecer a receita.",
-    "VALOR_DIVERGENTE": "Contestar com o acquirer o valor capturado diferente da venda.",
-    "DUPLICIDADE": "Pedir o estorno da cobrança duplicada.",
-    "MDR_DIVERGENTE": "Revisar o contrato e pedir devolução do MDR cobrado a maior.",
-    "REPASSE_NAO_IDENTIFICADO": "Localizar o crédito no extrato ou cobrar o repasse do acquirer.",
-    "REPASSE_VALOR_DIVERGENTE": "Conferir o lote com o acquirer e lançar a diferença.",
-    "REPASSE_SEM_ORIGEM": "Identificar o lote de origem do crédito antes de reconhecer a receita.",
-    "ESTORNO_NAO_REPASSADO": "Verificar se o débito do chargeback foi compensado no extrato.",
-    "PAGAMENTO_SEM_EXTRATO": "Confirmar se o pagamento saiu: risco de pagar em duplicidade.",
-    "PAGAMENTO_SEM_TITULO": "Vincular o débito a um título ou classificar como despesa.",
-    "LOTE_DIVERGENTE": "Conferir a soma do lote contra os títulos baixados.",
-    "RECEBIMENTO_SEM_EXTRATO": "Confirmar o crédito antes de manter a baixa do título.",
-    "RECEBIMENTO_SEM_TITULO": "Identificar o cliente e emitir o título do recebimento.",
-    "BAIXA_PARCIAL": "Cobrar o saldo restante do título.",
-    "TITULO_VENCIDO": "Cobrar ou pagar o título em atraso.",
+FASES = ("venda_acquirer", "repasse_extrato", "chargeback", "contas_pagar", "contas_receber")
+
+# tipo -> (família, ação sugerida)
+EXCECOES = {
+    "VENDA_SEM_TRANSACAO": ("Reprocessar a captura ou cobrar o cliente por outro meio."),
+    "TRANSACAO_SEM_VENDA": ("Identificar a origem no acquirer antes de reconhecer a receita."),
+    "VALOR_DIVERGENTE": ("Contestar com o acquirer o valor capturado diferente da venda."),
+    "DUPLICIDADE": ("Pedir o estorno da cobrança duplicada."),
+    "MDR_DIVERGENTE": ("Revisar o contrato e pedir devolução do MDR cobrado a maior."),
+    "REPASSE_NAO_IDENTIFICADO": ("Localizar o crédito no extrato ou cobrar o repasse do acquirer."),
+    "REPASSE_VALOR_DIVERGENTE": ("Conferir o lote com o acquirer e lançar a diferença."),
+    "REPASSE_SEM_ORIGEM": ("Identificar o lote de origem do crédito antes de reconhecer a receita."),
+    "ESTORNO_NAO_REPASSADO": ("Verificar se o débito do chargeback foi compensado no extrato."),
+    "PAGAMENTO_SEM_EXTRATO": ("Confirmar se o pagamento saiu: risco de pagar em duplicidade."),
+    "PAGAMENTO_SEM_TITULO": ("Vincular o débito a um título ou classificar como despesa."),
+    "LOTE_DIVERGENTE": ("Conferir a soma do lote contra os títulos baixados."),
+    "RECEBIMENTO_SEM_EXTRATO": ("Confirmar o crédito antes de manter a baixa do título."),
+    "RECEBIMENTO_SEM_TITULO": ("Identificar o cliente e emitir o título do recebimento."),
+    "BAIXA_PARCIAL": ("Cobrar o saldo restante do título."),
+}
+
+# tipo -> (o que o motor fez, por que é seguro fechar sozinho)
+RESOLUCOES = {
+    "MDR_A_FAVOR": "MDR cobrado abaixo do contrato: não há valor a recuperar, diferença registrada.",
+    "DUPLICIDADE_ESTORNADA": "Captura repetida já estornada no arquivo do acquirer: nada a cobrar.",
+    "REPASSE_CONSOLIDADO": "Crédito único cobre vários lotes do mesmo dia: soma confere com a soma dos lotes.",
+    "REPASSE_FRACIONADO": "Lote caiu em duas partes dentro da janela: soma das partes fecha o lote.",
+    "REPASSE_COM_CHARGEBACK": "Crédito do lote veio menor exatamente pelo chargeback do mesmo período.",
+    "CHARGEBACK_DEDUZIDO": "Chargeback descontado dentro do repasse, sem débito separado no extrato.",
+    "RECEBIMENTO_AGRUPADO": "Um crédito quitou vários títulos do mesmo cliente: soma confere.",
+    "RECEBIMENTO_FRACIONADO": "Título recebido em duas parcelas que somam o valor do título.",
+    "PAGAMENTO_AGRUPADO": "Um débito pagou vários títulos do mesmo fornecedor: soma confere.",
+    "AJUSTE_CENTAVOS": "Diferença de centavo dentro da tolerância: registrada no extrato de resíduo.",
 }
 
 PRIORIDADE_FIXA = {
@@ -103,6 +128,52 @@ def ler_csv(nome: str) -> list[dict]:
         return list(csv.DictReader(arquivo))
 
 
+def prioridade(tipo: str, impacto: Decimal) -> str:
+    if tipo in PRIORIDADE_FIXA:
+        return PRIORIDADE_FIXA[tipo]
+    valor = abs(impacto)
+    if valor >= Decimal("1000"):
+        return "alta"
+    if valor >= Decimal("200"):
+        return "media"
+    return "baixa"
+
+
+def subconjunto(alvo: Decimal, candidatos: list[tuple[object, Decimal]],
+                tolerancia: Decimal, max_partes: int = MAX_PARTES) -> list[object] | None:
+    """Acha um grupo de candidatos cuja soma fecha com o alvo.
+
+    Busca em profundidade limitada: os candidatos entram em ordem decrescente de
+    valor, o que corta rápido quando a soma já passou do alvo. Serve para o caso
+    de um crédito que quita vários títulos e para o lote consolidado pelo
+    acquirer. Devolve os objetos do grupo ou None.
+    """
+    if not candidatos:
+        return None
+    itens = [(obj, valor) for obj, valor in candidatos if valor <= alvo + tolerancia]
+    itens.sort(key=lambda par: -par[1])
+    nos = [0]
+
+    def busca(inicio: int, restante: Decimal, escolhidos: list[object], usados: int):
+        if abs(restante) <= tolerancia and escolhidos:
+            return list(escolhidos)
+        if usados >= max_partes or nos[0] > LIMITE_BUSCA:
+            return None
+        for posicao in range(inicio, len(itens)):
+            obj, valor = itens[posicao]
+            if valor > restante + tolerancia:
+                continue
+            nos[0] += 1
+            escolhidos.append(obj)
+            achado = busca(posicao + 1, restante - valor, escolhidos, usados + 1)
+            escolhidos.pop()
+            if achado:
+                return achado
+        return None
+
+    return busca(0, alvo, [], 0)
+
+
 @dataclass
 class Item:
     fase: str
@@ -112,16 +183,25 @@ class Item:
     meio: str
     valor_esperado: Decimal
     valor_encontrado: Decimal | None = None
-    status: str = "conciliado"
+    status: str = "conciliado"      # conciliado | resolvido | aberto | excecao | em_transito
     tipo: str = ""
+    regra: str = ""
+    impacto: Decimal = Decimal("0")  # efeito no caixa: negativo = dinheiro que saiu/sumiu
     observacao: str = ""
-    impacto: Decimal = Decimal("0")   # efeito no caixa da empresa: negativo = perdeu dinheiro
+    partes: list[str] = field(default_factory=list)
 
     @property
     def diferenca(self) -> Decimal:
         if self.valor_encontrado is None:
             return Decimal("0")
         return q2(self.valor_encontrado - self.valor_esperado)
+
+    @property
+    def residuo(self) -> Decimal:
+        """Diferença de centavo absorvida pela tolerância, não é exceção."""
+        if self.status != "conciliado" or self.valor_encontrado is None:
+            return Decimal("0")
+        return self.diferenca
 
 
 @dataclass
@@ -135,6 +215,7 @@ class Lancamento:
     categoria: str = ""
     usado: bool = False
     origem: str = ""
+    escopo: str = ""   # conciliado | excecao | fora_do_escopo
 
 
 def classificar(lancamento: Lancamento) -> str:
@@ -154,17 +235,6 @@ def classificar(lancamento: Lancamento) -> str:
     return "outro"
 
 
-def prioridade(tipo: str, impacto: Decimal) -> str:
-    if tipo in PRIORIDADE_FIXA:
-        return PRIORIDADE_FIXA[tipo]
-    valor = abs(impacto)
-    if valor >= Decimal("1000"):
-        return "alta"
-    if valor >= Decimal("200"):
-        return "media"
-    return "baixa"
-
-
 class Conciliacao:
     def __init__(self) -> None:
         self.itens: list[Item] = []
@@ -174,6 +244,7 @@ class Conciliacao:
         self.lotes: list[dict] = []
         self.titulos_ap: list[dict] = []
         self.titulos_ar: list[dict] = []
+        self.curtos: list[tuple[Item, date, Decimal]] = []   # crédito de lote abaixo do esperado
 
     # ------------------------------------------------------------------ carga
     def carregar(self) -> None:
@@ -192,20 +263,22 @@ class Conciliacao:
                 saldo=dec(linha["saldo"]),
             )
             lancamento.categoria = classificar(lancamento)
+            if lancamento.categoria == "bancario":
+                lancamento.escopo = "fora_do_escopo"
             self.lancamentos.append(lancamento)
 
     # ------------------------------------------------- fase 1: venda x acquirer
     def conciliar_vendas(self) -> None:
         vendas_por_id = {v["id_venda"]: v for v in self.vendas}
-        transacoes_por_venda: dict[str, list[dict]] = {}
+        por_venda: dict[str, list[dict]] = {}
         for transacao in self.transacoes:
             if dec(transacao["valor_bruto"]) < 0:
                 continue  # estorno tem fase própria
-            transacoes_por_venda.setdefault(transacao["id_venda"], []).append(transacao)
+            por_venda.setdefault(transacao["id_venda"], []).append(transacao)
 
         for venda in self.vendas:
             valor_venda = dec(venda["valor_bruto"])
-            encontradas = transacoes_por_venda.get(venda["id_venda"], [])
+            encontradas = por_venda.get(venda["id_venda"], [])
             item = Item(
                 fase="venda_acquirer",
                 chave=venda["id_venda"],
@@ -218,30 +291,51 @@ class Conciliacao:
             if not encontradas:
                 item.status = "excecao"
                 item.tipo = "VENDA_SEM_TRANSACAO"
+                item.regra = "chave_id_venda"
                 item.impacto = -valor_venda
                 item.observacao = "venda aprovada no sistema, sem transação no arquivo do acquirer"
                 self.itens.append(item)
                 continue
 
             if len(encontradas) > 1:
-                item.status = "excecao"
-                item.tipo = "DUPLICIDADE"
+                estornadas = [t for t in encontradas if t["status"] == "estornada"]
+                validas = [t for t in encontradas if t["status"] != "estornada"]
                 item.valor_encontrado = q2(sum(dec(t["valor_bruto"]) for t in encontradas))
-                item.impacto = q2(item.valor_encontrado - valor_venda) * -1
-                item.observacao = f"{len(encontradas)} transações para a mesma venda"
+                item.partes = [t["nsu"] for t in encontradas]
+                if len(validas) == 1 and estornadas:
+                    item.status = "resolvido"
+                    item.tipo = "DUPLICIDADE_ESTORNADA"
+                    item.regra = "captura_repetida_com_estorno"
+                    item.impacto = Decimal("0")
+                    item.observacao = (f"{len(encontradas)} capturas para a mesma venda; "
+                                       f"{len(estornadas)} já estornada(s) no arquivo")
+                else:
+                    item.status = "excecao"
+                    item.tipo = "DUPLICIDADE"
+                    item.regra = "captura_repetida"
+                    item.impacto = q2(item.valor_encontrado - valor_venda) * -1
+                    item.observacao = f"{len(encontradas)} transações para a mesma venda"
                 self.itens.append(item)
                 continue
 
             transacao = encontradas[0]
             valor_transacao = dec(transacao["valor_bruto"])
             item.valor_encontrado = valor_transacao
+            item.partes = [transacao["nsu"]]
             if abs(valor_transacao - valor_venda) > TOLERANCIA_VALOR:
                 item.status = "excecao"
                 item.tipo = "VALOR_DIVERGENTE"
+                item.regra = "valor_capturado"
                 item.impacto = q2(valor_transacao - valor_venda)
                 item.observacao = "valor capturado diferente do valor da venda"
                 self.itens.append(item)
                 continue
+
+            if abs(valor_transacao - valor_venda) > 0:
+                item.regra = "tolerancia_centavos"
+                item.tipo = "AJUSTE_CENTAVOS"
+                item.observacao = (f"captura R$ {valor_transacao} contra venda R$ {valor_venda}: "
+                                   f"diferença dentro da tolerância")
 
             # MDR: a taxa efetiva tem que ser a do contrato
             if venda["meio"] == "boleto":
@@ -249,12 +343,23 @@ class Conciliacao:
             else:
                 fee_esperado = q2(valor_transacao * MDR_CONTRATADO[transacao["modalidade"]])
             fee_cobrado = dec(transacao["mdr_fee"])
-            if abs(fee_cobrado - fee_esperado) > TOLERANCIA_VALOR:
+            diferenca_fee = q2(fee_cobrado - fee_esperado)
+            if diferenca_fee > TOLERANCIA_VALOR:
                 item.status = "excecao"
                 item.tipo = "MDR_DIVERGENTE"
+                item.regra = "mdr_contrato"
                 item.impacto = q2(fee_esperado - fee_cobrado)
                 item.observacao = (f"MDR cobrado R$ {fee_cobrado} contra R$ {fee_esperado} "
                                    f"do contrato ({dec(transacao['mdr_pct']):.2%})")
+            elif diferenca_fee < -TOLERANCIA_VALOR:
+                item.status = "resolvido"
+                item.tipo = "MDR_A_FAVOR"
+                item.regra = "mdr_abaixo_do_contrato"
+                item.impacto = q2(fee_esperado - fee_cobrado)
+                item.observacao = (f"MDR cobrado R$ {fee_cobrado} contra R$ {fee_esperado} "
+                                   f"do contrato: a favor do caixa")
+            else:
+                item.regra = item.regra or "chave_id_venda"
             self.itens.append(item)
 
         # transação sem venda
@@ -273,8 +378,10 @@ class Conciliacao:
                 valor_encontrado=dec(transacao["valor_bruto"]),
                 status="excecao",
                 tipo="TRANSACAO_SEM_VENDA",
+                regra="chave_id_venda",
                 impacto=dec(transacao["valor_bruto"]),
                 observacao=f"NSU {transacao['nsu']} sem venda no sistema",
+                partes=[transacao["nsu"]],
             ))
 
     # --------------------------------------- fase 2: lote de repasse x extrato
@@ -302,10 +409,25 @@ class Conciliacao:
             candidatos.sort(key=lambda x: (x[0], x[1]))
             return candidatos[0][2]
 
-        lotes_vencidos: list[dict] = []
-        pendentes: list[tuple[dict, Item]] = []
+        def fechar(item: Item, lancamento: Lancamento, tipo: str, regra: str,
+                   observacao: str, status: str = "conciliado", impacto: Decimal | None = None,
+                   partes: list[str] | None = None) -> None:
+            lancamento.usado = True
+            lancamento.origem = item.chave
+            lancamento.escopo = "conciliado" if status in ("conciliado", "resolvido") else "excecao"
+            item.valor_encontrado = lancamento.valor
+            item.status = status
+            item.tipo = tipo
+            item.regra = regra
+            item.observacao = observacao
+            if impacto is not None:
+                item.impacto = impacto
+            if partes:
+                item.partes = partes
 
-        # primeira passada: documento do lote ou valor exato na janela
+        pendentes: dict[str, tuple[dict, Item]] = {}
+
+        # passada 1: documento do lote, ou valor exato dentro da janela
         for lote in self.lotes:
             data_repasse = data(lote["data_repasse"])
             esperado = dec(lote["valor_liquido"])
@@ -319,48 +441,114 @@ class Conciliacao:
             )
             if data_repasse > DATA_CORTE:
                 item.status = "em_transito"
+                item.regra = "data_prevista_pos_corte"
                 item.observacao = "repasse previsto depois da data de corte"
                 self.itens.append(item)
                 continue
 
-            lotes_vencidos.append(lote)
             lancamento = por_documento.get(lote["lote"])
-            if lancamento is None or lancamento.usado:
+            if lancamento is not None and lancamento.usado:
+                lancamento = None
+            if lancamento is None:
                 lancamento = achar(data_repasse, esperado, TOLERANCIA_REPASSE, relativa=False)
             if lancamento is None:
-                pendentes.append((lote, item))
+                pendentes[lote["lote"]] = (lote, item)
                 continue
-            lancamento.usado = True
-            lancamento.origem = lote["lote"]
-            item.valor_encontrado = lancamento.valor
+
+            fechar(item, lancamento, "", "documento_lote" if lancamento.documento == lote["lote"]
+                   else "valor_e_data", f"crédito de {lancamento.data:%d/%m}")
             if abs(lancamento.valor - esperado) > TOLERANCIA_REPASSE:
-                item.status = "excecao"
-                item.tipo = "REPASSE_VALOR_DIVERGENTE"
-                item.impacto = q2(lancamento.valor - esperado)
-                item.observacao = f"crédito de {lancamento.data} com valor diferente do lote"
+                if lancamento.valor < esperado:
+                    item.status = "excecao"
+                    item.tipo = "REPASSE_VALOR_DIVERGENTE"
+                    item.impacto = q2(lancamento.valor - esperado)
+                    item.observacao = (f"crédito de {lancamento.data:%d/%m} veio R$ "
+                                       f"{q2(esperado - lancamento.valor)} abaixo do lote")
+                    self.curtos.append((item, lancamento.data, q2(esperado - lancamento.valor)))
+                else:
+                    item.status = "excecao"
+                    item.tipo = "REPASSE_VALOR_DIVERGENTE"
+                    item.impacto = q2(lancamento.valor - esperado)
+                    item.observacao = (f"crédito de {lancamento.data:%d/%m} veio R$ "
+                                       f"{q2(lancamento.valor - esperado)} acima do lote")
             self.itens.append(item)
 
-        # segunda passada: valor divergente dentro de 2%, para não confundir com repasse que não caiu
-        restantes: list[tuple[dict, Item]] = []
-        for lote, item in pendentes:
-            data_repasse = data(lote["data_repasse"])
-            lancamento = achar(data_repasse, dec(lote["valor_liquido"]), TOLERANCIA_REPASSE,
-                               relativa=True)
-            if lancamento is None:
-                restantes.append((lote, item))
+        # passada 2: crédito consolidado, com vários lotes do mesmo dia somados
+        for lancamento in [c for c in creditos if not c.usado]:
+            candidatos = []
+            for lote, item in pendentes.values():
+                distancia = abs((data(lote["data_repasse"]) - lancamento.data).days)
+                if distancia <= JANELA_REPASSE:
+                    candidatos.append(((lote, item), dec(lote["valor_liquido"])))
+            grupo = subconjunto(lancamento.valor, candidatos, TOLERANCIA_REPASSE)
+            if not grupo or len(grupo) < 2:
                 continue
             lancamento.usado = True
-            lancamento.origem = lote["lote"]
+            lancamento.origem = "consolidado"
+            lancamento.escopo = "conciliado"
+            chaves = [lote["lote"] for lote, _ in grupo]
+            for lote, item in grupo:
+                item.valor_encontrado = q2(sum(dec(l["valor_liquido"]) for l, _ in grupo))
+                item.status = "resolvido"
+                item.tipo = "REPASSE_CONSOLIDADO"
+                item.regra = "soma_dos_lotes_no_credito"
+                item.observacao = (f"crédito único de R$ {lancamento.valor} cobre {len(grupo)} "
+                                   f"lotes de {lancamento.data:%d/%m}")
+                item.partes = chaves
+                pendentes.pop(lote["lote"], None)
+                self.itens.append(item)
+
+        # passada 3: lote creditado em partes
+        for chave in list(pendentes):
+            lote, item = pendentes[chave]
+            alvo = dec(lote["valor_liquido"])
+            dia = data(lote["data_repasse"])
+            candidatos = [(c, c.valor) for c in creditos if not c.usado
+                          and abs((c.data - dia).days) <= JANELA_REPASSE]
+            grupo = subconjunto(alvo, candidatos, TOLERANCIA_REPASSE)
+            if not grupo or len(grupo) < 2:
+                continue
+            for lancamento in grupo:
+                lancamento.usado = True
+                lancamento.origem = chave
+                lancamento.escopo = "conciliado"
+            item.valor_encontrado = q2(sum(c.valor for c in grupo))
+            item.status = "resolvido"
+            item.tipo = "REPASSE_FRACIONADO"
+            item.regra = "soma_das_partes_no_lote"
+            item.observacao = (f"lote caiu em {len(grupo)} créditos que somam R$ "
+                               f"{item.valor_encontrado}")
+            item.partes = [f"{c.data:%d/%m} R$ {c.valor}" for c in grupo]
+            pendentes.pop(chave, None)
+            self.itens.append(item)
+
+        # passada 4: valor até 2% diferente, para não confundir com repasse que não caiu
+        for chave in list(pendentes):
+            lote, item = pendentes[chave]
+            dia = data(lote["data_repasse"])
+            esperado = dec(lote["valor_liquido"])
+            lancamento = achar(dia, esperado, TOLERANCIA_REPASSE, relativa=True)
+            if lancamento is None:
+                continue
+            lancamento.usado = True
+            lancamento.origem = chave
+            lancamento.escopo = "excecao"
             item.valor_encontrado = lancamento.valor
             item.status = "excecao"
             item.tipo = "REPASSE_VALOR_DIVERGENTE"
-            item.impacto = q2(lancamento.valor - item.valor_esperado)
-            item.observacao = f"crédito de {lancamento.data} com valor diferente do lote"
+            item.regra = "valor_dentro_de_2pct"
+            item.impacto = q2(lancamento.valor - esperado)
+            item.observacao = (f"crédito de {lancamento.data:%d/%m} com R$ "
+                               f"{q2(abs(item.impacto))} de diferença")
+            if lancamento.valor < esperado:
+                self.curtos.append((item, lancamento.data, q2(esperado - lancamento.valor)))
+            pendentes.pop(chave, None)
             self.itens.append(item)
 
-        for lote, item in restantes:
+        for lote, item in pendentes.values():
             item.status = "excecao"
             item.tipo = "REPASSE_NAO_IDENTIFICADO"
+            item.regra = "sem_credito_no_extrato"
             item.impacto = -item.valor_esperado
             item.observacao = "lote vencido sem crédito correspondente no extrato"
             self.itens.append(item)
@@ -370,6 +558,8 @@ class Conciliacao:
             if lancamento.usado:
                 continue
             lancamento.usado = True
+            lancamento.origem = "sem_lote"
+            lancamento.escopo = "excecao"
             self.itens.append(Item(
                 fase="repasse_extrato",
                 chave=f"{lancamento.descricao} {lancamento.data:%d/%m}",
@@ -380,6 +570,7 @@ class Conciliacao:
                 valor_encontrado=lancamento.valor,
                 status="excecao",
                 tipo="REPASSE_SEM_ORIGEM",
+                regra="credito_sem_lote",
                 impacto=lancamento.valor,
                 observacao="crédito de repasse sem lote correspondente",
             ))
@@ -402,6 +593,7 @@ class Conciliacao:
             )
             if data_prevista > DATA_CORTE:
                 item.status = "em_transito"
+                item.regra = "data_prevista_pos_corte"
                 item.observacao = "chargeback previsto depois da data de corte"
                 self.itens.append(item)
                 continue
@@ -418,25 +610,57 @@ class Conciliacao:
                 for lancamento in debitos:
                     if lancamento.usado:
                         continue
-                    if abs(lancamento.data - data_prevista).days <= JANELA_REPASSE \
+                    if abs((lancamento.data - data_prevista).days) <= JANELA_REPASSE \
                             and abs(lancamento.valor - valor) <= TOLERANCIA_REPASSE:
                         encontrado = lancamento
                         break
-            if encontrado is None:
-                item.status = "excecao"
-                item.tipo = "ESTORNO_NAO_REPASSADO"
-                item.impacto = -valor
-                item.observacao = "chargeback sem débito compensado no extrato"
+
+            if encontrado is not None:
+                encontrado.usado = True
+                encontrado.origem = transacao["nsu_original"]
+                encontrado.escopo = "conciliado"
+                item.valor_encontrado = encontrado.valor
+                item.regra = "nsu_original" if encontrado.documento == transacao["nsu_original"] \
+                    else "valor_e_data"
+                if abs(encontrado.valor - valor) > TOLERANCIA_REPASSE:
+                    item.status = "excecao"
+                    item.tipo = "VALOR_DIVERGENTE"
+                    item.impacto = q2(valor - encontrado.valor) * -1
+                    item.observacao = "débito de chargeback com valor diferente"
                 self.itens.append(item)
                 continue
-            encontrado.usado = True
-            encontrado.origem = transacao["nsu_original"]
-            item.valor_encontrado = encontrado.valor
-            if abs(encontrado.valor - valor) > TOLERANCIA_REPASSE:
-                item.status = "excecao"
-                item.tipo = "VALOR_DIVERGENTE"
-                item.impacto = q2(valor - encontrado.valor) * -1
-                item.observacao = "débito de chargeback com valor diferente"
+
+            # o acquirer pode ter descontado o chargeback dentro do repasse do lote
+            deduzido = None
+            for posicao, (item_lote, dia_credito, diferenca) in enumerate(self.curtos):
+                if abs(diferenca - valor) <= TOLERANCIA_REPASSE \
+                        and abs((dia_credito - data_prevista).days) <= JANELA_CHARGEBACK:
+                    deduzido = posicao
+                    break
+            if deduzido is not None:
+                item_lote, dia_credito, diferenca = self.curtos.pop(deduzido)
+                item.status = "resolvido"
+                item.tipo = "CHARGEBACK_DEDUZIDO"
+                item.regra = "descontado_no_repasse"
+                item.valor_encontrado = valor
+                item.impacto = Decimal("0")
+                item.observacao = (f"descontado no crédito de {dia_credito:%d/%m} "
+                                   f"(R$ {diferenca})")
+                item_lote.status = "resolvido"
+                item_lote.tipo = "REPASSE_COM_CHARGEBACK"
+                item_lote.regra = "credito_liquido_de_chargeback"
+                item_lote.impacto = Decimal("0")
+                item_lote.observacao = (f"crédito veio R$ {diferenca} menor pelo chargeback "
+                                        f"de {data_prevista:%d/%m}")
+                item_lote.partes = item_lote.partes + [f"chargeback {transacao['nsu_original']}"]
+                self.itens.append(item)
+                continue
+
+            item.status = "excecao"
+            item.tipo = "ESTORNO_NAO_REPASSADO"
+            item.regra = "sem_debito_compensado"
+            item.impacto = -valor
+            item.observacao = "chargeback sem débito compensado no extrato"
             self.itens.append(item)
 
     # ------------------------------------------------- fase 4: contas a pagar
@@ -458,7 +682,7 @@ class Conciliacao:
             candidatos.sort(key=lambda x: x[0])
             return candidatos[0][1]
 
-        # pagamento em lote: um débito para vários títulos
+        # pagamento em lote declarado: um débito para vários títulos
         lotes: dict[str, list[dict]] = {}
         for titulo in self.titulos_ap:
             if titulo["lote_pagamento"]:
@@ -479,13 +703,17 @@ class Conciliacao:
             if lancamento is None:
                 item.status = "excecao"
                 item.tipo = "PAGAMENTO_SEM_EXTRATO"
+                item.regra = "lote_sem_debito"
                 item.impacto = -esperado
                 item.observacao = f"lote {numero} de {len(titulos)} títulos sem débito no extrato"
                 self.itens.append(item)
                 continue
             lancamento.usado = True
             lancamento.origem = f"lote-{numero}"
+            lancamento.escopo = "conciliado"
             item.valor_encontrado = lancamento.valor
+            item.regra = "documento_lote"
+            item.partes = [t["id_titulo"] for t in titulos]
             if abs(lancamento.valor - esperado) > TOLERANCIA_TITULO:
                 item.status = "excecao"
                 item.tipo = "LOTE_DIVERGENTE"
@@ -494,6 +722,7 @@ class Conciliacao:
                                    f"contra R$ {esperado} da soma dos títulos")
             self.itens.append(item)
 
+        pendentes: dict[str, tuple[dict, Item]] = {}
         for titulo in self.titulos_ap:
             if titulo["lote_pagamento"]:
                 continue
@@ -508,13 +737,12 @@ class Conciliacao:
                 valor_esperado=valor,
             )
             if titulo["status"] != "pago":
-                if vencimento <= DATA_CORTE:
-                    item.status = "excecao"
-                    item.tipo = "TITULO_VENCIDO"
-                    item.impacto = -valor
-                    item.observacao = f"título em aberto vencido em {vencimento:%d/%m/%Y}"
-                else:
-                    item.status = "aberto"
+                item.status = "aberto"
+                item.regra = "titulo_em_aberto"
+                item.impacto = -valor
+                item.observacao = (f"título em aberto, vence em {vencimento:%d/%m/%Y}"
+                                   if vencimento > DATA_CORTE else
+                                   f"título em aberto vencido em {vencimento:%d/%m/%Y}")
                 self.itens.append(item)
                 continue
 
@@ -525,15 +753,14 @@ class Conciliacao:
                 ancora = data(titulo["data_pagamento"]) or vencimento
                 lancamento = achar(ancora, valor)
             if lancamento is None:
-                item.status = "excecao"
-                item.tipo = "PAGAMENTO_SEM_EXTRATO"
-                item.impacto = -valor
-                item.observacao = "título marcado como pago sem débito no extrato"
-                self.itens.append(item)
+                pendentes[titulo["id_titulo"]] = (titulo, item)
                 continue
             lancamento.usado = True
             lancamento.origem = titulo["id_titulo"]
+            lancamento.escopo = "conciliado"
             item.valor_encontrado = lancamento.valor
+            item.regra = "documento_titulo" if lancamento.documento == titulo["id_titulo"] \
+                else "valor_e_data"
             if abs(lancamento.valor - valor) > TOLERANCIA_TITULO:
                 item.status = "excecao"
                 item.tipo = "VALOR_DIVERGENTE"
@@ -541,10 +768,49 @@ class Conciliacao:
                 item.observacao = "pagamento com valor diferente do título"
             self.itens.append(item)
 
+        # um débito pode pagar vários títulos do mesmo fornecedor, sem lote declarado
+        for lancamento in [l for l in debitos if not l.usado]:
+            descricao = lancamento.descricao.upper()
+            candidatos = []
+            for titulo, item in pendentes.values():
+                if titulo["fornecedor"].upper() not in descricao:
+                    continue
+                if abs((data(titulo["data_pagamento"] or titulo["vencimento"])
+                        - lancamento.data).days) > JANELA_BAIXA_DEPOIS:
+                    continue
+                candidatos.append(((titulo, item), dec(titulo["valor"])))
+            grupo = subconjunto(lancamento.valor, candidatos, TOLERANCIA_TITULO)
+            if not grupo or len(grupo) < 2:
+                continue
+            lancamento.usado = True
+            lancamento.origem = "agrupado"
+            lancamento.escopo = "conciliado"
+            chaves = [t["id_titulo"] for t, _ in grupo]
+            for titulo, item in grupo:
+                item.valor_encontrado = lancamento.valor
+                item.status = "resolvido"
+                item.tipo = "PAGAMENTO_AGRUPADO"
+                item.regra = "soma_dos_titulos_no_debito"
+                item.observacao = (f"um débito de R$ {lancamento.valor} pagou {len(grupo)} "
+                                   f"títulos do mesmo fornecedor")
+                item.partes = chaves
+                pendentes.pop(titulo["id_titulo"], None)
+                self.itens.append(item)
+
+        for titulo, item in pendentes.values():
+            item.status = "excecao"
+            item.tipo = "PAGAMENTO_SEM_EXTRATO"
+            item.regra = "titulo_pago_sem_debito"
+            item.impacto = -item.valor_esperado
+            item.observacao = "título marcado como pago sem débito no extrato"
+            self.itens.append(item)
+
         for lancamento in debitos:
             if lancamento.usado:
                 continue
             lancamento.usado = True
+            lancamento.origem = "sem_titulo"
+            lancamento.escopo = "excecao"
             self.itens.append(Item(
                 fase="contas_pagar",
                 chave=f"{lancamento.descricao} {lancamento.data:%d/%m}",
@@ -555,6 +821,7 @@ class Conciliacao:
                 valor_encontrado=lancamento.valor,
                 status="excecao",
                 tipo="PAGAMENTO_SEM_TITULO",
+                regra="debito_sem_titulo",
                 impacto=-lancamento.valor,
                 observacao="débito no extrato sem título a pagar correspondente",
             ))
@@ -578,6 +845,7 @@ class Conciliacao:
             candidatos.sort(key=lambda x: x[0])
             return candidatos[0][1]
 
+        pendentes: dict[str, tuple[dict, Item]] = {}
         for titulo in self.titulos_ar:
             vencimento = data(titulo["vencimento"])
             valor = dec(titulo["valor"])
@@ -590,13 +858,12 @@ class Conciliacao:
                 valor_esperado=valor,
             )
             if titulo["status"] == "aberto":
-                if vencimento <= DATA_CORTE:
-                    item.status = "excecao"
-                    item.tipo = "TITULO_VENCIDO"
-                    item.impacto = valor
-                    item.observacao = f"título em aberto vencido em {vencimento:%d/%m/%Y}"
-                else:
-                    item.status = "aberto"
+                item.status = "aberto"
+                item.regra = "titulo_em_aberto"
+                item.impacto = valor
+                item.observacao = (f"título em aberto, vence em {vencimento:%d/%m/%Y}"
+                                   if vencimento > DATA_CORTE else
+                                   f"título em aberto vencido em {vencimento:%d/%m/%Y}")
                 self.itens.append(item)
                 continue
 
@@ -608,15 +875,23 @@ class Conciliacao:
                 ancora = data(titulo["data_recebimento"]) or vencimento
                 lancamento = achar(ancora, recebido_erp)
             if lancamento is None:
-                item.status = "excecao"
-                item.tipo = "RECEBIMENTO_SEM_EXTRATO"
-                item.impacto = -recebido_erp
-                item.observacao = "título baixado sem crédito no extrato"
-                self.itens.append(item)
+                if titulo["status"] == "parcial":
+                    item.status = "excecao"
+                    item.tipo = "BAIXA_PARCIAL"
+                    item.regra = "recebido_parcial_no_erp"
+                    item.impacto = q2(valor - recebido_erp)
+                    item.observacao = f"recebido R$ {recebido_erp} de R$ {valor}"
+                    self.itens.append(item)
+                    continue
+                pendentes[titulo["id_titulo"]] = (titulo, item)
                 continue
+
             lancamento.usado = True
             lancamento.origem = titulo["id_titulo"]
+            lancamento.escopo = "conciliado"
             item.valor_encontrado = lancamento.valor
+            item.regra = "documento_titulo" if lancamento.documento == titulo["id_titulo"] \
+                else "valor_e_data"
             if titulo["status"] == "parcial" or abs(lancamento.valor - valor) > TOLERANCIA_TITULO:
                 item.status = "excecao"
                 item.tipo = "BAIXA_PARCIAL"
@@ -624,10 +899,77 @@ class Conciliacao:
                 item.observacao = f"recebido R$ {lancamento.valor} de R$ {valor}"
             self.itens.append(item)
 
+        # título recebido em duas parcelas
+        for chave in list(pendentes):
+            titulo, item = pendentes[chave]
+            alvo = dec(titulo["valor"])
+            ancora = data(titulo["data_recebimento"]) or data(titulo["vencimento"])
+            candidatos = [(c, c.valor) for c in creditos if not c.usado
+                          and -JANELA_BAIXA_ANTES <= (c.data - ancora).days <= JANELA_BAIXA_DEPOIS]
+            grupo = subconjunto(alvo, candidatos, TOLERANCIA_TITULO)
+            if not grupo or len(grupo) < 2:
+                continue
+            for lancamento in grupo:
+                lancamento.usado = True
+                lancamento.origem = chave
+                lancamento.escopo = "conciliado"
+            item.valor_encontrado = q2(sum(c.valor for c in grupo))
+            item.status = "resolvido"
+            item.tipo = "RECEBIMENTO_FRACIONADO"
+            item.regra = "soma_das_parcelas_no_titulo"
+            item.observacao = (f"recebido em {len(grupo)} créditos que somam R$ "
+                               f"{item.valor_encontrado}")
+            item.partes = [f"{c.data:%d/%m} R$ {c.valor}" for c in grupo]
+            pendentes.pop(chave, None)
+            self.itens.append(item)
+
+        # um crédito pode quitar vários títulos do mesmo cliente
+        for lancamento in [c for c in creditos if not c.usado]:
+            descricao = lancamento.descricao.upper()
+            candidatos = []
+            for titulo, item in pendentes.values():
+                ancora = data(titulo["data_recebimento"]) or data(titulo["vencimento"])
+                distancia = abs((lancamento.data - ancora).days)
+                # o extrato que nomeia o cliente é sinal mais forte que a data: um Pix
+                # pode quitar títulos emitidos em meses diferentes
+                nome_cliente = titulo["cliente"].upper() in descricao
+                if not nome_cliente and distancia > JANELA_BAIXA_DEPOIS:
+                    continue
+                if distancia > 90:
+                    continue
+                candidatos.append(((titulo, item), dec(titulo["valor"])))
+            grupo = subconjunto(lancamento.valor, candidatos, TOLERANCIA_TITULO)
+            if not grupo or len(grupo) < 2:
+                continue
+            lancamento.usado = True
+            lancamento.origem = "agrupado"
+            lancamento.escopo = "conciliado"
+            chaves = [t["id_titulo"] for t, _ in grupo]
+            for titulo, item in grupo:
+                item.valor_encontrado = q2(sum(dec(t["valor"]) for t, _ in grupo))
+                item.status = "resolvido"
+                item.tipo = "RECEBIMENTO_AGRUPADO"
+                item.regra = "soma_dos_titulos_no_credito"
+                item.observacao = (f"um crédito de R$ {lancamento.valor} quitou {len(grupo)} "
+                                   f"títulos de {titulo['cliente']}")
+                item.partes = chaves
+                pendentes.pop(titulo["id_titulo"], None)
+                self.itens.append(item)
+
+        for titulo, item in pendentes.values():
+            item.status = "excecao"
+            item.tipo = "RECEBIMENTO_SEM_EXTRATO"
+            item.regra = "titulo_baixado_sem_credito"
+            item.impacto = -item.valor_esperado
+            item.observacao = "título baixado sem crédito no extrato"
+            self.itens.append(item)
+
         for lancamento in creditos:
             if lancamento.usado:
                 continue
             lancamento.usado = True
+            lancamento.origem = "sem_titulo"
+            lancamento.escopo = "excecao"
             self.itens.append(Item(
                 fase="contas_receber",
                 chave=f"{lancamento.descricao} {lancamento.data:%d/%m}",
@@ -638,6 +980,7 @@ class Conciliacao:
                 valor_encontrado=lancamento.valor,
                 status="excecao",
                 tipo="RECEBIMENTO_SEM_TITULO",
+                regra="credito_sem_titulo",
                 impacto=lancamento.valor,
                 observacao="crédito no extrato sem título a receber correspondente",
             ))
@@ -653,72 +996,95 @@ class Conciliacao:
 
     def resumo(self) -> dict:
         itens = self.itens
-        conciliaveis = [i for i in itens if i.status in ("conciliado", "excecao")]
-        conciliados = [i for i in conciliaveis if i.status == "conciliado"]
+        conciliaveis = [i for i in itens if i.status in ("conciliado", "resolvido", "excecao")]
+        conciliados = [i for i in itens if i.status == "conciliado"]
+        resolvidos = [i for i in itens if i.status == "resolvido"]
         excecoes = [i for i in itens if i.status == "excecao"]
-        em_transito = [i for i in itens if i.status == "em_transito"]
+        abertos = [i for i in itens if i.status == "aberto"]
+        transito = [i for i in itens if i.status == "em_transito"]
+
+        def pct(parte: int, total: int) -> float:
+            return round(100 * parte / total, 1) if total else 0.0
+
+        total = len(conciliaveis)
+        taxa_exata = pct(len(conciliados), total)
+        taxa_auto = pct(len(conciliados) + len(resolvidos), total)
+        taxa_com_pendencias = pct(len(conciliados) + len(resolvidos), total + len(abertos))
+
+        TIPOS_EM_ABERTO = ("REPASSE_NAO_IDENTIFICADO", "PAGAMENTO_SEM_EXTRATO",
+                           "RECEBIMENTO_SEM_EXTRATO", "PAGAMENTO_SEM_TITULO",
+                           "RECEBIMENTO_SEM_TITULO", "REPASSE_SEM_ORIGEM",
+                           "VENDA_SEM_TRANSACAO")
+        TIPOS_RECUPERAR = ("MDR_DIVERGENTE", "VALOR_DIVERGENTE", "REPASSE_VALOR_DIVERGENTE",
+                           "LOTE_DIVERGENTE", "DUPLICIDADE", "BAIXA_PARCIAL",
+                           "ESTORNO_NAO_REPASSADO")
 
         valor_conciliado = q2(sum(i.valor_esperado for i in conciliados))
-        valor_em_aberto = q2(sum(abs(i.impacto) for i in excecoes
-                                if i.tipo in ("REPASSE_NAO_IDENTIFICADO", "PAGAMENTO_SEM_EXTRATO",
-                                              "RECEBIMENTO_SEM_EXTRATO", "PAGAMENTO_SEM_TITULO",
-                                              "RECEBIMENTO_SEM_TITULO", "REPASSE_SEM_ORIGEM",
-                                              "TITULO_VENCIDO", "VENDA_SEM_TRANSACAO")))
-        valor_a_recuperar = q2(sum(abs(i.impacto) for i in excecoes
-                                   if i.tipo in ("MDR_DIVERGENTE", "VALOR_DIVERGENTE",
-                                                 "REPASSE_VALOR_DIVERGENTE", "LOTE_DIVERGENTE",
-                                                 "DUPLICIDADE", "BAIXA_PARCIAL",
-                                                 "ESTORNO_NAO_REPASSADO")))
-        taxa = 0.0
-        if conciliaveis:
-            taxa = round(100 * len(conciliados) / len(conciliaveis), 1)
+        valor_resolvido = q2(sum(i.valor_esperado for i in resolvidos))
+        valor_em_aberto = q2(sum(abs(i.impacto) for i in excecoes if i.tipo in TIPOS_EM_ABERTO))
+        valor_a_recuperar = q2(sum(abs(i.impacto) for i in excecoes if i.tipo in TIPOS_RECUPERAR))
+        valor_excecoes = q2(sum(abs(i.impacto) for i in excecoes))
+        residuos = [i for i in conciliados if abs(i.residuo) > 0]
+        valor_residuo = q2(sum(abs(i.residuo) for i in residuos))
 
         por_fase = []
-        for fase in ("venda_acquirer", "repasse_extrato", "chargeback", "contas_pagar", "contas_receber"):
+        for fase in FASES:
             do_fase = [i for i in conciliaveis if i.fase == fase]
             ok = [i for i in do_fase if i.status == "conciliado"]
+            resolvido = [i for i in do_fase if i.status == "resolvido"]
             por_fase.append({
                 "fase": fase,
                 "itens": len(do_fase),
                 "conciliados": len(ok),
-                "excecoes": len(do_fase) - len(ok),
-                "taxa": round(100 * len(ok) / len(do_fase), 1) if do_fase else 0.0,
+                "resolvidos": len(resolvido),
+                "excecoes": len(do_fase) - len(ok) - len(resolvido),
+                "taxa_exata": pct(len(ok), len(do_fase)),
+                "taxa": pct(len(ok) + len(resolvido), len(do_fase)),
                 "valor_conciliado": float(q2(sum(i.valor_esperado for i in ok))),
+                "valor_resolvido": float(q2(sum(i.valor_esperado for i in resolvido))),
             })
 
-        tipos: dict[str, dict] = {}
-        for item in excecoes:
-            registro = tipos.setdefault(item.tipo, {
-                "tipo": item.tipo, "quantidade": 0, "impacto": Decimal("0"),
-                "acao": ACAO[item.tipo],
-            })
-            registro["quantidade"] += 1
-            registro["impacto"] += abs(item.impacto)
-        excecoes_por_tipo = sorted(
-            ({"tipo": t["tipo"], "quantidade": t["quantidade"],
-              "valor": float(q2(t["impacto"])), "acao": t["acao"],
-              "prioridade": prioridade(t["tipo"], t["impacto"])} for t in tipos.values()),
-            key=lambda x: -x["valor"])
+        def agrupar(lista: list[Item], catalogo: dict[str, str],
+                    usar_esperado: bool = False) -> list[dict]:
+            registro: dict[str, dict] = {}
+            for item in lista:
+                atual = registro.setdefault(item.tipo, {
+                    "tipo": item.tipo, "quantidade": 0, "valor": Decimal("0"),
+                    "acao": catalogo.get(item.tipo, ""),
+                })
+                atual["quantidade"] += 1
+                atual["valor"] += item.valor_esperado if usar_esperado else abs(item.impacto)
+            saida = []
+            for dado in registro.values():
+                valor = float(q2(dado["valor"]))
+                saida.append({
+                    "tipo": dado["tipo"], "quantidade": dado["quantidade"], "valor": valor,
+                    "acao": dado["acao"], "prioridade": prioridade(dado["tipo"], Decimal(str(valor))),
+                })
+            saida.sort(key=lambda x: -x["valor"])
+            return saida
+
+        excecoes_por_tipo = agrupar(excecoes, EXCECOES)
+        resolucoes_por_tipo = agrupar(resolvidos, RESOLUCOES, usar_esperado=True)
 
         destaques = sorted(excecoes, key=lambda i: -abs(i.impacto))[:12]
         excecoes_destaque = [{
-            "tipo": i.tipo,
-            "chave": i.chave,
+            "tipo": i.tipo, "chave": i.chave, "fase": i.fase,
             "data": i.data.isoformat() if i.data else "",
-            "referencia": i.referencia,
-            "valor": float(q2(i.impacto)),
+            "referencia": i.referencia, "valor": float(q2(i.impacto)),
             "prioridade": prioridade(i.tipo, i.impacto),
+            "acao": EXCECOES.get(i.tipo, ""),
         } for i in destaques]
 
-        # por meio de pagamento
-        por_meio = {}
+        # por meio de pagamento, com MDR contratado x efetivo
+        por_meio: dict[str, dict] = {}
         for transacao in self.transacoes:
             if dec(transacao["valor_bruto"]) < 0:
                 continue
-            meio = ROTULO_MEIO[transacao["modalidade"]]
-            registro = por_meio.setdefault(meio, {
-                "meio": meio, "transacoes": 0, "valor_bruto": Decimal("0"),
-                "mdr_fee": Decimal("0"), "valor_liquido": Decimal("0"),
+            modalidade = transacao["modalidade"]
+            registro = por_meio.setdefault(modalidade, {
+                "modalidade": modalidade, "meio": ROTULO_MEIO[modalidade], "transacoes": 0,
+                "valor_bruto": Decimal("0"), "mdr_fee": Decimal("0"), "valor_liquido": Decimal("0"),
             })
             registro["transacoes"] += 1
             registro["valor_bruto"] += dec(transacao["valor_bruto"])
@@ -727,35 +1093,48 @@ class Conciliacao:
         meios = []
         for registro in por_meio.values():
             bruto = registro["valor_bruto"]
+            contratado = MDR_CONTRATADO.get(registro["modalidade"])
             meios.append({
                 "meio": registro["meio"],
+                "modalidade": registro["modalidade"],
                 "transacoes": registro["transacoes"],
                 "valor_bruto": float(q2(bruto)),
                 "valor_liquido": float(q2(registro["valor_liquido"])),
+                "mdr_valor": float(q2(registro["mdr_fee"])),
                 "mdr_pct": round(float(100 * registro["mdr_fee"] / bruto), 2) if bruto else 0.0,
+                "contratado_pct": round(float(contratado * 100), 2) if contratado else 0.0,
             })
         meios.sort(key=lambda x: -x["valor_bruto"])
 
         # série diária
         dias = sorted({i.data for i in conciliaveis if i.data})
         conciliado_dia = {d: Decimal("0") for d in dias}
+        resolvido_dia = {d: Decimal("0") for d in dias}
         excecao_dia = {d: Decimal("0") for d in dias}
         for item in conciliaveis:
             if item.data not in conciliado_dia:
                 continue
             if item.status == "conciliado":
                 conciliado_dia[item.data] += item.valor_esperado
+            elif item.status == "resolvido":
+                resolvido_dia[item.data] += item.valor_esperado
             else:
                 excecao_dia[item.data] += abs(item.impacto)
 
-        # contas a pagar / receber
-        def bloco(titulos: list[dict], status_pago: str) -> dict:
+        # taxa automática por dia: mostra o dia em que a conciliação escorregou
+        taxa_dia = []
+        for dia in dias:
+            do_dia = [i for i in conciliaveis if i.data == dia]
+            fechados = len([i for i in do_dia if i.status in ("conciliado", "resolvido")])
+            taxa_dia.append(pct(fechados, len(do_dia)))
+
+        def bloco(titulos: list[dict], status_baixa: str) -> dict:
             vencidos = [t for t in titulos if t["status"] == "aberto"
                         and data(t["vencimento"]) <= DATA_CORTE]
-            pagos = [t for t in titulos if t["status"] in (status_pago, "parcial")]
+            baixados = [t for t in titulos if t["status"] in (status_baixa, "parcial")]
             return {
                 "titulos": len(titulos),
-                "baixados": len(pagos),
+                "baixados": len(baixados),
                 "vencidos": len(vencidos),
                 "valor_vencido": float(q2(sum(dec(t["valor"]) for t in vencidos))),
                 "valor_total": float(q2(sum(dec(t["valor"]) for t in titulos))),
@@ -766,24 +1145,59 @@ class Conciliacao:
         ap["baixa_automatica_pct"] = por_fase[3]["taxa"]
         ar["baixa_automatica_pct"] = por_fase[4]["taxa"]
 
-        # aging dos títulos vencidos
         faixas = [("1 a 30 dias", 1, 30), ("31 a 60 dias", 31, 60), ("61 a 90 dias", 61, 90),
                   ("mais de 90 dias", 91, 10000)]
         aging = []
         for rotulo, de, ate in faixas:
-            ap_faixa = sum(dec(t["valor"]) for t in self.titulos_ap
-                           if t["status"] == "aberto" and t["vencimento"]
-                           and 0 < (DATA_CORTE - data(t["vencimento"])).days <= ate
-                           and (DATA_CORTE - data(t["vencimento"])).days >= de)
-            ar_faixa = sum(dec(t["valor"]) for t in self.titulos_ar
-                           if t["status"] == "aberto" and t["vencimento"]
-                           and 0 < (DATA_CORTE - data(t["vencimento"])).days <= ate
-                           and (DATA_CORTE - data(t["vencimento"])).days >= de)
-            aging.append({"faixa": rotulo, "ap": float(q2(ap_faixa)), "ar": float(q2(ar_faixa))})
+            def somar(titulos: list[dict]) -> Decimal:
+                total_faixa = Decimal("0")
+                for titulo in titulos:
+                    if titulo["status"] != "aberto" or not titulo["vencimento"]:
+                        continue
+                    atraso = (DATA_CORTE - data(titulo["vencimento"])).days
+                    if de <= atraso <= ate:
+                        total_faixa += dec(titulo["valor"])
+                return total_faixa
+            aging.append({"faixa": rotulo, "ap": float(q2(somar(self.titulos_ap))),
+                          "ar": float(q2(somar(self.titulos_ar)))})
 
-        valores_venda = q2(sum(dec(v["valor_bruto"]) for v in self.vendas))
-        repasse_esperado = q2(sum(dec(l["valor_liquido"]) for l in self.lotes
-                                  if data(l["data_repasse"]) <= DATA_CORTE))
+        # funil do caixa: do bruto vendido ao dinheiro explicado
+        vendas_brutas = q2(sum(dec(v["valor_bruto"]) for v in self.vendas))
+        mdr_total = q2(sum(dec(t["mdr_fee"]) for t in self.transacoes
+                           if dec(t["valor_bruto"]) > 0))
+        liquido = q2(vendas_brutas - mdr_total)
+        repasses_fechados = q2(sum(i.valor_esperado for i in conciliaveis
+                                   if i.fase == "repasse_extrato"
+                                   and i.status in ("conciliado", "resolvido")))
+        diferencas = q2(sum(abs(i.impacto) for i in excecoes
+                            if i.fase == "repasse_extrato" and i.impacto < 0))
+        funil = [
+            {"etapa": "Vendas brutas", "valor": float(vendas_brutas), "tipo": "entrada",
+             "detalhe": f"{len(self.vendas)} vendas aprovadas"},
+            {"etapa": "MDR cobrado", "valor": float(-mdr_total), "tipo": "saida",
+             "detalhe": f"{100 * float(mdr_total) / float(vendas_brutas):.2f}% do bruto"},
+            {"etapa": "Líquido a receber", "valor": float(liquido), "tipo": "saldo",
+             "detalhe": "bruto menos MDR"},
+            {"etapa": "Repasses conciliados", "valor": float(repasses_fechados), "tipo": "entrada",
+             "detalhe": f"{len([i for i in conciliaveis if i.fase == 'repasse_extrato'])} lotes no período"},
+            {"etapa": "Diferenças em aberto", "valor": float(-diferencas), "tipo": "saida",
+             "detalhe": "lotes divergentes ou sem crédito"},
+            {"etapa": "Caixa explicado", "valor": float(q2(repasses_fechados - diferencas)),
+             "tipo": "saldo", "detalhe": "o que o extrato comprova"},
+        ]
+
+        classificados = [l for l in self.lancamentos if l.escopo]
+        fora_escopo = [l for l in self.lancamentos if l.escopo == "fora_do_escopo"]
+        cobertura = {
+            "lancamentos": len(self.lancamentos),
+            "classificados": len(classificados),
+            "fora_do_escopo": len(fora_escopo),
+            "conciliados": len([l for l in self.lancamentos if l.escopo == "conciliado"]),
+            "excecoes": len([l for l in self.lancamentos if l.escopo == "excecao"]),
+            "pct": pct(len(classificados), len(self.lancamentos)),
+            "valor_creditos": float(q2(sum(l.valor for l in self.lancamentos if l.tipo == "credito"))),
+            "valor_debitos": float(q2(sum(l.valor for l in self.lancamentos if l.tipo == "debito"))),
+        }
 
         return {
             "meta": {
@@ -793,6 +1207,7 @@ class Conciliacao:
                 "gerado_em": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "moeda": "BRL",
                 "dados": "sintéticos",
+                "versao_motor": "2.0",
             },
             "volumes": {
                 "vendas": len(self.vendas),
@@ -803,37 +1218,60 @@ class Conciliacao:
                 "titulos_ar": len(self.titulos_ar),
             },
             "valores": {
-                "vendas_brutas": float(valores_venda),
-                "repasse_esperado": float(repasse_esperado),
+                "vendas_brutas": float(vendas_brutas),
+                "mdr_total": float(mdr_total),
+                "liquido_esperado": float(liquido),
+                "repasse_esperado": float(q2(sum(dec(l["valor_liquido"]) for l in self.lotes
+                                                 if data(l["data_repasse"]) <= DATA_CORTE))),
             },
             "conciliacao": {
-                "itens": len(conciliaveis),
+                "itens": total,
                 "conciliados": len(conciliados),
+                "resolvidos": len(resolvidos),
                 "excecoes": len(excecoes),
-                "taxa_automatica_pct": taxa,
+                "taxa_exata_pct": taxa_exata,
+                "taxa_automatica_pct": taxa_auto,
+                "taxa_com_pendencias_pct": taxa_com_pendencias,
                 "valor_conciliado": float(valor_conciliado),
+                "valor_resolvido": float(valor_resolvido),
                 "valor_em_aberto": float(valor_em_aberto),
                 "valor_a_recuperar": float(valor_a_recuperar),
-                "em_transito": len(em_transito),
-                "em_transito_valor": float(q2(sum(i.valor_esperado for i in em_transito))),
+                "valor_excecoes": float(valor_excecoes),
+                "pendencias": {
+                    "quantidade": len(abertos),
+                    "valor": float(q2(sum(abs(i.impacto) for i in abertos))),
+                    "vencidas": len([i for i in abertos if i.data and i.data <= DATA_CORTE]),
+                },
+                "em_transito": {
+                    "quantidade": len(transito),
+                    "valor": float(q2(sum(i.valor_esperado for i in transito))),
+                },
+                "residuo": {"itens": len(residuos), "valor": float(valor_residuo)},
             },
+            "cobertura": cobertura,
             "por_fase": por_fase,
             "por_meio": meios,
+            "funil": funil,
             "excecoes_por_tipo": excecoes_por_tipo,
+            "resolucoes_por_tipo": resolucoes_por_tipo,
             "excecoes_destaque": excecoes_destaque,
             "serie_diaria": {
                 "labels": [d.isoformat() for d in dias],
                 "conciliado": [float(q2(conciliado_dia[d])) for d in dias],
+                "resolvido": [float(q2(resolvido_dia[d])) for d in dias],
                 "excecao": [float(q2(excecao_dia[d])) for d in dias],
+                "taxa": taxa_dia,
             },
             "contas": {"ap": ap, "ar": ar, "aging": aging},
         }
 
+    # --------------------------------------------------------------- gravação
     def gravar(self, resumo: dict) -> None:
         SAIDA.mkdir(exist_ok=True)
+        campos = ["fase", "chave", "data", "referencia", "meio", "valor_esperado",
+                  "valor_encontrado", "diferenca", "status", "tipo", "regra",
+                  "impacto", "partes", "observacao"]
         with (SAIDA / "conciliacao.csv").open("w", encoding="utf-8", newline="") as arquivo:
-            campos = ["fase", "chave", "data", "referencia", "meio", "valor_esperado",
-                      "valor_encontrado", "diferenca", "status", "tipo_excecao", "observacao"]
             escritor = csv.DictWriter(arquivo, fieldnames=campos)
             escritor.writeheader()
             for item in sorted(self.itens, key=lambda i: (i.fase, i.data or date.min, i.chave)):
@@ -844,20 +1282,25 @@ class Conciliacao:
                     "referencia": item.referencia,
                     "meio": item.meio,
                     "valor_esperado": f"{item.valor_esperado:.2f}",
-                    "valor_encontrado": "" if item.valor_encontrado is None else f"{item.valor_encontrado:.2f}",
+                    "valor_encontrado": "" if item.valor_encontrado is None
+                    else f"{item.valor_encontrado:.2f}",
                     "diferenca": f"{item.diferenca:.2f}" if item.valor_encontrado is not None else "",
                     "status": item.status,
-                    "tipo_excecao": item.tipo,
+                    "tipo": item.tipo,
+                    "regra": item.regra,
+                    "impacto": f"{item.impacto:.2f}",
+                    "partes": "|".join(item.partes),
                     "observacao": item.observacao,
                 })
 
-        excecoes = [i for i in self.itens if i.status == "excecao"]
         with (SAIDA / "excecoes.csv").open("w", encoding="utf-8", newline="") as arquivo:
-            campos = ["tipo", "fase", "chave", "data", "referencia", "valor_esperado",
-                      "valor_encontrado", "impacto", "prioridade", "acao_sugerida", "observacao"]
-            escritor = csv.DictWriter(arquivo, fieldnames=campos)
+            campos_excecao = ["tipo", "fase", "chave", "data", "referencia", "valor_esperado",
+                              "valor_encontrado", "impacto", "prioridade", "acao_sugerida",
+                              "regra", "observacao"]
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_excecao)
             escritor.writeheader()
-            for item in sorted(excecoes, key=lambda i: (-abs(i.impacto), i.tipo)):
+            for item in sorted((i for i in self.itens if i.status == "excecao"),
+                               key=lambda i: (-abs(i.impacto), i.tipo)):
                 escritor.writerow({
                     "tipo": item.tipo,
                     "fase": item.fase,
@@ -865,11 +1308,50 @@ class Conciliacao:
                     "data": item.data.isoformat() if item.data else "",
                     "referencia": item.referencia,
                     "valor_esperado": f"{item.valor_esperado:.2f}",
-                    "valor_encontrado": "" if item.valor_encontrado is None else f"{item.valor_encontrado:.2f}",
+                    "valor_encontrado": "" if item.valor_encontrado is None
+                    else f"{item.valor_encontrado:.2f}",
                     "impacto": f"{item.impacto:.2f}",
                     "prioridade": prioridade(item.tipo, item.impacto),
-                    "acao_sugerida": ACAO[item.tipo],
+                    "acao_sugerida": EXCECOES.get(item.tipo, ""),
+                    "regra": item.regra,
                     "observacao": item.observacao,
+                })
+
+        with (SAIDA / "resolucoes.csv").open("w", encoding="utf-8", newline="") as arquivo:
+            campos_resolucao = ["tipo", "fase", "chave", "data", "valor_esperado",
+                                "valor_encontrado", "regra", "partes", "observacao"]
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_resolucao)
+            escritor.writeheader()
+            for item in sorted((i for i in self.itens if i.status == "resolvido"),
+                               key=lambda i: (i.fase, i.data or date.min)):
+                escritor.writerow({
+                    "tipo": item.tipo,
+                    "fase": item.fase,
+                    "chave": item.chave,
+                    "data": item.data.isoformat() if item.data else "",
+                    "valor_esperado": f"{item.valor_esperado:.2f}",
+                    "valor_encontrado": "" if item.valor_encontrado is None
+                    else f"{item.valor_encontrado:.2f}",
+                    "regra": item.regra,
+                    "partes": "|".join(item.partes),
+                    "observacao": item.observacao,
+                })
+
+        with (SAIDA / "residuo.csv").open("w", encoding="utf-8", newline="") as arquivo:
+            campos_residuo = ["fase", "chave", "data", "valor_esperado", "valor_encontrado",
+                              "residuo", "regra"]
+            escritor = csv.DictWriter(arquivo, fieldnames=campos_residuo)
+            escritor.writeheader()
+            for item in sorted((i for i in self.itens if i.status == "conciliado" and i.residuo),
+                               key=lambda i: (i.fase, i.data or date.min)):
+                escritor.writerow({
+                    "fase": item.fase,
+                    "chave": item.chave,
+                    "data": item.data.isoformat() if item.data else "",
+                    "valor_esperado": f"{item.valor_esperado:.2f}",
+                    "valor_encontrado": f"{item.valor_encontrado:.2f}",
+                    "residuo": f"{item.residuo:.2f}",
+                    "regra": item.regra or "tolerancia_centavos",
                 })
 
         with (SAIDA / "resumo.json").open("w", encoding="utf-8") as arquivo:
@@ -895,13 +1377,24 @@ def main() -> None:
     print("Conciliação concluída")
     print(f"  itens conciliáveis     {inteiro(c['itens'])}")
     print(f"  conciliados            {inteiro(c['conciliados'])}")
+    print(f"  resolvidos pelo motor  {inteiro(c['resolvidos'])}")
     print(f"  exceções               {inteiro(c['excecoes'])}")
+    print(f"  taxa exata             {c['taxa_exata_pct']}%")
     print(f"  taxa automática        {c['taxa_automatica_pct']}%")
-    print(f"  em trânsito            {inteiro(c['em_transito'])} lotes, {brl(c['em_transito_valor'])}")
+    print(f"  pendências em aberto   {inteiro(c['pendencias']['quantidade'])} "
+          f"({brl(c['pendencias']['valor'])})")
+    print(f"  em trânsito            {inteiro(c['em_transito']['quantidade'])} "
+          f"({brl(c['em_transito']['valor'])})")
+    print(f"  resíduo de centavos    {brl(c['residuo']['valor'])} em {c['residuo']['itens']} itens")
     print(f"  valor a recuperar      {brl(c['valor_a_recuperar'])}")
     print(f"  valor em aberto        {brl(c['valor_em_aberto'])}")
+    print(f"  cobertura do extrato   {resumo['cobertura']['pct']}% "
+          f"({resumo['cobertura']['classificados']}/{resumo['cobertura']['lancamentos']})")
     print("  exceções por tipo:")
     for linha in resumo["excecoes_por_tipo"]:
+        print(f"    {linha['tipo']:<26} {linha['quantidade']:>3}   {brl(linha['valor']):>14}")
+    print("  resolvidas pelo motor:")
+    for linha in resumo["resolucoes_por_tipo"]:
         print(f"    {linha['tipo']:<26} {linha['quantidade']:>3}   {brl(linha['valor']):>14}")
 
 

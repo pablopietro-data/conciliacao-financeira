@@ -6,131 +6,187 @@
 <title>Conciliação Financeira — meios de pagamento e contas a pagar/receber</title>
 <style>
   :root{
-    --canvas:#eef1f6; --card:#ffffff; --line:#dde3ec; --ink:#101828; --ink2:#344054;
-    --muted:#667085; --faint:#98a2b3;
+    --canvas:#eef1f6; --card:#ffffff; --line:#dde3ec; --line2:#eef1f6;
+    --ink:#101828; --ink2:#344054; --muted:#667085; --faint:#98a2b3;
     --brand:#1f4e8c; --brand-d:#153a69; --blue:#2f6fdb; --amber:#d9880f;
-    --red:#c8443a; --purple:#6b4fa8; --slate:#98a2b3; --teal:#0e7c6b;
+    --red:#c8443a; --purple:#6b4fa8; --teal:#0e7c6b; --slate:#98a2b3;
     --up:#0e9f6e; --down:#c8443a;
     --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04);
+    --raio:10px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink)}
   body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
        font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
   .num{font-variant-numeric:tabular-nums}
-  .wrap{max-width:1380px;margin:0 auto;padding:0 22px 34px}
+  .wrap{max-width:1380px;margin:0 auto;padding:0 20px 36px}
 
-  .topbar{background:#fff;border-bottom:1px solid var(--line)}
-  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;
-                padding-top:14px;padding-bottom:14px}
-  .brand{display:flex;align-items:center;gap:12px;min-width:0}
-  .mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#1f4e8c,#153a69);
-        display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .brand h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
-  .brand p{margin:1px 0 0;font-size:12px;color:var(--muted)}
-  .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;
-        padding:5px 9px;font-size:11.5px;color:var(--ink2);background:#fff}
+  /* ---------- topo ---------- */
+  .topo{background:#fff;border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;
+              padding-top:14px;padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:12px;min-width:0}
+  .marca .mark{width:36px;height:36px;border-radius:9px;flex:0 0 auto;
+       background:linear-gradient(135deg,#1f4e8c,#153a69);
+       display:flex;align-items:center;justify-content:center}
+  .marca h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+  .marca p{margin:1px 0 0;font-size:12px;color:var(--muted)}
+  .chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+        border-radius:6px;padding:5px 9px;font-size:11.5px;color:var(--ink2);background:#fff}
   .chip b{font-weight:600}
-  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+  .chip .ponto{width:6px;height:6px;border-radius:50%;background:var(--brand)}
 
-  .kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr 1fr;gap:14px;margin-top:18px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
-       padding:14px 15px 12px;position:relative;overflow:hidden;min-width:0}
-  .kpi .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .kpi .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
-  .tile{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .kpi .val{font-size:26px;font-weight:660;letter-spacing:-.02em;margin-top:8px;line-height:1.1}
-  .kpi.big .val{font-size:30px}
-  .kpi .sub{font-size:11.5px;color:var(--muted);margin-top:5px}
-  .kpi.has-ring .sub{max-width:calc(100% - 58px)}
-  .ring{position:absolute;right:12px;bottom:10px}
-  .delta{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:11.5px;
-         border-radius:4px;padding:2px 6px}
-  .delta.dn{color:var(--down);background:rgba(200,68,58,.1)}
-  .delta.up{color:var(--up);background:rgba(14,159,110,.1)}
+  /* ---------- faixas de KPI ---------- */
+  .faixa{display:grid;gap:12px;margin-top:16px}
+  .faixa.principal{grid-template-columns:1.25fr repeat(4,1fr)}
+  .faixa.secundaria{grid-template-columns:repeat(4,1fr)}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--raio);
+       box-shadow:var(--shadow);padding:13px 14px 12px;position:relative;overflow:hidden;min-width:0}
+  .kpi .rotulo{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+       font-weight:650;display:flex;align-items:center;gap:7px;min-height:16px}
+  .kpi .rotulo svg{flex:0 0 auto}
+  .kpi .valor{font-size:24px;font-weight:660;letter-spacing:-.02em;margin-top:7px;line-height:1.15}
+  .kpi.destaque .valor{font-size:29px}
+  .kpi .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .kpi .medidor{position:absolute;right:12px;bottom:10px}
+  .kpi.com-medidor .sub{max-width:calc(100% - 54px)}
+  .selo{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;
+        border-radius:4px;padding:1px 6px;background:rgba(14,159,110,.12);color:#0b7a55}
+  .selo.alerta{background:rgba(200,68,58,.11);color:#a5291f}
 
-  .row{display:grid;gap:14px;margin-top:14px}
-  .r1{grid-template-columns:1.5fr 1fr}
-  .r2{grid-template-columns:1fr 1fr}
-  .r3{grid-template-columns:1.35fr 1fr}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
-        padding:15px 16px 13px;min-width:0}
-  .card > h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:-.005em}
-  .card > .hint{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
-  .card .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
-  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink2);margin-top:12px}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  /* ---------- cartões e grades ---------- */
+  .grade{display:grid;gap:12px;margin-top:12px}
+  .g2{grid-template-columns:1.5fr 1fr}
+  .g2i{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1.35fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--raio);
+        box-shadow:var(--shadow);padding:14px 15px 13px;min-width:0}
+  .card .cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .card h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+  .card .dica{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .card .acao{font-size:11.5px;color:var(--brand);white-space:nowrap}
 
-  .chart{position:relative;height:214px}
-  .chart.tall{height:228px}
-  .chart.short{height:186px}
+  /* ---------- funil ---------- */
+  .funil{display:grid;gap:7px}
+  .funil .linha{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px}
+  .funil .etapa{font-size:12px;color:var(--ink2)}
+  .funil .etapa small{color:var(--muted);font-size:11px;display:block}
+  .funil .cifra{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+  .funil .trilho{grid-column:1 / -1;height:7px;border-radius:4px;background:#eef1f6;overflow:hidden}
+  .funil .trilho i{display:block;height:100%;border-radius:4px}
+  .funil .entrada .trilho i{background:var(--brand)}
+  .funil .saida .trilho i{background:var(--red)}
+  .funil .saldo .trilho i{background:var(--teal)}
+  .funil .saldo .cifra{color:var(--teal)}
 
+  /* ---------- cobertura ---------- */
+  .cobertura{display:flex;flex-direction:column;gap:10px}
+  .cobertura .grande{font-size:26px;font-weight:660;letter-spacing:-.02em}
+  .cobertura .linha{display:flex;justify-content:space-between;gap:10px;font-size:12px;
+        color:var(--muted);padding:5px 0;border-bottom:1px solid var(--line2)}
+  .cobertura .linha:last-child{border-bottom:0}
+  .cobertura .linha b{color:var(--ink);font-weight:620}
+
+  /* ---------- gráficos ---------- */
+  .chart{position:relative;height:230px}
+  .chart.baixo{height:196px}
+  .chart.alto{height:250px}
+  .legenda{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11.5px;color:var(--ink2);margin-top:10px}
+  .legenda span{display:inline-flex;align-items:center;gap:6px}
+  .legenda i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+  /* ---------- tabelas ---------- */
+  .rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
-  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
+  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
   th:first-child,td:first-child{text-align:left;padding-left:0}
   th:last-child,td:last-child{padding-right:0}
-  thead th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  thead th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
            font-weight:650;border-bottom:1px solid var(--line)}
   tbody tr:last-child td{border-bottom:0}
-  td.mono{font-family:"Consolas","Menlo",monospace;font-size:11px;color:var(--ink2)}
-  .tag{display:inline-block;font-size:10.5px;font-weight:650;border-radius:4px;padding:1px 6px;letter-spacing:.02em}
+  td.mono{font-family:"Consolas","Menlo",monospace;font-size:11.5px;color:var(--ink2)}
+  .tag{display:inline-block;font-size:11px;font-weight:650;border-radius:4px;padding:1px 6px}
   .tag.alta{color:#a5291f;background:rgba(200,68,58,.11)}
   .tag.media{color:#8a5a06;background:rgba(217,136,15,.13)}
-  .tag.baixa{color:#475467;background:rgba(152,162,179,.16)}
+  .tag.baixa{color:#475467;background:rgba(152,162,179,.18)}
 
-  .fases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:2px}
-  .fase{border:1px solid var(--line);border-radius:8px;padding:10px 11px}
-  .fase .nome{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:650}
-  .fase .taxa{font-size:21px;font-weight:660;margin-top:4px;letter-spacing:-.02em}
-  .fase .det{font-size:11px;color:var(--muted);margin-top:2px}
-  .barra{height:4px;border-radius:2px;background:#eef1f6;margin-top:8px;overflow:hidden}
-  .barra i{display:block;height:100%;background:var(--brand)}
+  /* ---------- barras de fase ---------- */
+  .fase-linha{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;
+        padding:9px 0;border-bottom:1px solid var(--line2)}
+  .fase-linha:last-child{border-bottom:0}
+  .fase-linha .nome{font-size:12.5px;font-weight:600}
+  .fase-linha .nome small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .fase-linha .taxa{font-size:14px;font-weight:660;font-variant-numeric:tabular-nums}
+  .fase-linha .barra{grid-column:1 / -1;height:6px;border-radius:3px;background:#eef1f6;overflow:hidden;
+        display:flex}
+  .fase-linha .barra i{display:block;height:100%}
+  .fase-linha .barra .ok{background:var(--brand)}
+  .fase-linha .barra .res{background:var(--teal)}
+  .fase-linha .barra .exc{background:var(--red)}
 
-  .contas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  /* ---------- filtros da fila ---------- */
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .filtro{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;
+        font-size:11.5px;color:var(--ink2);cursor:pointer;font-family:inherit}
+  .filtro[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+
+  /* ---------- contas ---------- */
+  .contas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .bloco{border:1px solid var(--line);border-radius:8px;padding:11px 12px}
-  .bloco h3{margin:0;font-size:12px;font-weight:650;color:var(--ink)}
-  .bloco .grande{font-size:22px;font-weight:660;letter-spacing:-.02em;margin-top:6px}
-  .bloco .linha{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);
-                padding:3px 0;border-bottom:1px solid #f2f5f9}
+  .bloco h3{margin:0;font-size:12px;font-weight:650}
+  .bloco .grande{font-size:21px;font-weight:660;letter-spacing:-.02em;margin-top:5px}
+  .bloco .linha{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);
+        padding:3px 0;border-bottom:1px solid #f4f6fa}
   .bloco .linha:last-child{border-bottom:0}
   .bloco .linha b{color:var(--ink);font-weight:620}
 
-  .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:4px}
+  /* ---------- regras ---------- */
+  .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .regras h3{margin:0 0 6px;font-size:12px;font-weight:650}
   .regras ul{margin:0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.55}
   .regras li{margin-bottom:4px}
-  .regras code{font-family:"Consolas","Menlo",monospace;font-size:11px;background:#f2f5f9;
-               padding:1px 4px;border-radius:3px;color:var(--ink)}
-
-  ul.notas{margin:14px 0 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.55}
-  ul.notas li{margin-bottom:5px}
-  footer{margin-top:18px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  code{font-family:"Consolas","Menlo",monospace;font-size:11.5px;background:#f2f5f9;
+       padding:1px 4px;border-radius:3px;color:var(--ink)}
+  .notas{margin:12px 0 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.55}
+  .notas li{margin-bottom:5px}
+  footer{margin-top:18px;font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;
+         gap:14px;flex-wrap:wrap}
   footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
 
-  @media(max-width:1180px){
-    .kpis{grid-template-columns:repeat(3,1fr)}
-    .r1,.r2,.r3{grid-template-columns:1fr}
-    .fases{grid-template-columns:repeat(2,1fr)}
+  /* ---------- responsivo ---------- */
+  @media(max-width:1120px){
+    .faixa.principal{grid-template-columns:1.2fr 1fr 1fr}
+    .faixa.secundaria{grid-template-columns:repeat(2,1fr)}
+    .g2,.g2i,.g3{grid-template-columns:1fr}
+    .regras{grid-template-columns:1fr 1fr}
   }
-  @media(max-width:720px){
-    .topbar .wrap{flex-direction:column;align-items:stretch;gap:10px}
-    .kpis{grid-template-columns:1fr 1fr}
-    .kpi.big .val{font-size:24px}
+  @media(max-width:760px){
+    .wrap{padding:0 14px 30px}
+    .topo .wrap{flex-direction:column;align-items:stretch;gap:9px}
+    .faixa.principal{grid-template-columns:1fr 1fr}
+    .kpi .valor{font-size:21px}
+    .kpi.destaque .valor{font-size:24px}
+    .kpi .medidor{display:none}
+    .kpi.com-medidor .sub{max-width:100%}
     .contas,.regras{grid-template-columns:1fr}
-    .ring{display:none}
-    .kpi.has-ring .sub{max-width:100%}
+    .chart{height:206px}
+    .chart.baixo{height:186px}
+    .chart.alto{height:220px}
+  }
+  @media(max-width:400px){
+    .kpi .valor{font-size:19px}
+    .kpi.destaque .valor{font-size:21px}
+    .kpi{padding:11px 11px 10px}
   }
 </style>
 </head>
 <body>
-
-<div class="topbar">
+<div class="topo">
   <div class="wrap">
-    <div class="brand">
+    <div class="marca">
       <div class="mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"
              stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7h9a4 4 0 0 1 4 4v6"/><path d="M3 17h6a4 4 0 0 0 4-4V7"/>
           <path d="m14 14 2 3 2-3"/><path d="m14 10 2-3 2 3"/>
@@ -138,75 +194,155 @@
       </div>
       <div>
         <h1>Conciliação Financeira</h1>
-        <p>Meios de pagamento e contas a pagar/receber · motor em Python</p>
+        <p>Venda x acquirer x extrato, contas a pagar e a receber · motor em Python</p>
       </div>
     </div>
-    <div class="filters">
-      <span class="chip"><span class="dot"></span><b id="f-periodo">—</b></span>
+    <div class="chips">
+      <span class="chip"><span class="ponto"></span><b id="f-periodo">—</b></span>
       <span class="chip">Corte <b id="f-corte">—</b></span>
+      <span class="chip">Motor <b id="f-versao">—</b></span>
       <span class="chip">Dados sintéticos</span>
     </div>
   </div>
 </div>
 
 <div class="wrap">
-  <section class="kpis" id="kpis"></section>
+  <section class="faixa principal" id="kpis-principais"></section>
+  <section class="faixa secundaria" id="kpis-secundarios"></section>
 
-  <section class="row r1">
+  <section class="grade g2">
     <div class="card">
-      <div class="head">
+      <div class="cab">
         <div>
-          <h2>Valor conciliado por dia</h2>
-          <p class="hint">Soma dos itens fechados sem exceção, por data do fato</p>
+          <h2>Do bruto vendido ao caixa explicado</h2>
+          <p class="dica">Cada etapa desconta o que a conciliação comprovou ou contestou</p>
         </div>
       </div>
-      <div class="chart tall"><canvas id="c-diario"></canvas></div>
-      <div class="legend">
-        <span><i style="background:#1f4e8c"></i>Conciliado</span>
-        <span><i style="background:#c8443a"></i>Exceções abertas</span>
-      </div>
+      <div class="funil" id="funil"></div>
     </div>
 
     <div class="card">
-      <div class="head">
+      <div class="cab">
         <div>
-          <h2>Exceções por tipo</h2>
-          <p class="hint">Valor envolvido, em reais</p>
+          <h2>Cobertura do extrato</h2>
+          <p class="dica">Nenhum lançamento fica sem classificação</p>
         </div>
       </div>
-      <div class="chart tall"><canvas id="c-tipos"></canvas></div>
+      <div class="cobertura" id="cobertura"></div>
     </div>
   </section>
 
-  <section class="row r2">
+  <section class="grade g2i">
     <div class="card">
-      <div class="head">
+      <div class="cab">
         <div>
-          <h2>Por meio de pagamento</h2>
-          <p class="hint">Volume processado pelo acquirer no período</p>
+          <h2>Valor conciliado por dia</h2>
+          <p class="dica">Itens fechados sem exceção, pela data do fato</p>
         </div>
       </div>
-      <div class="chart short"><canvas id="c-meios"></canvas></div>
-      <table id="t-meios">
-        <thead>
-          <tr><th>Meio</th><th>Transações</th><th>Valor bruto</th><th>MDR médio</th><th>Valor líquido</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div class="chart alto"><canvas id="c-diario"></canvas></div>
+      <div class="legenda">
+        <span><i style="background:#1f4e8c"></i>Conciliado</span>
+        <span><i style="background:#0e7c6b"></i>Resolvido pelo motor</span>
+      </div>
     </div>
 
     <div class="card">
-      <div class="head">
+      <div class="cab">
+        <div>
+          <h2>Exceções abertas por dia</h2>
+          <p class="dica">Valor que ficou sem par, na data do fato</p>
+        </div>
+      </div>
+      <div class="chart alto"><canvas id="c-excecoes-dia"></canvas></div>
+      <div class="legenda">
+        <span><i style="background:#c8443a"></i>Exceções</span>
+        <span id="legenda-pico"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grade g3">
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>Exceções por tipo</h2>
+          <p class="dica">Valor envolvido, em reais</p>
+        </div>
+      </div>
+      <div class="chart alto"><canvas id="c-tipos"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>Conciliação por fase</h2>
+          <p class="dica">Fechado pelo motor em cada etapa</p>
+        </div>
+      </div>
+      <div id="fases"></div>
+      <p class="dica" style="margin-top:10px">A barra separa o que casou exato (azul), o que o
+        motor resolveu sozinho (verde) e o que virou exceção (vermelho).</p>
+    </div>
+  </section>
+
+  <section class="grade g2i">
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>O que o motor fechou sozinho</h2>
+          <p class="dica">Casamento que a planilha não faz: grupo, parte, consolidação e dedução</p>
+        </div>
+      </div>
+      <div class="chart baixo"><canvas id="c-resolucoes"></canvas></div>
+      <div class="legenda" id="legenda-resolucoes"></div>
+    </div>
+
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>MDR contratado x cobrado</h2>
+          <p class="dica">Taxa efetiva contra a do contrato. Boleto fica fora: a taxa é fixa por título</p>
+        </div>
+      </div>
+      <div class="chart baixo"><canvas id="c-mdr"></canvas></div>
+      <div class="legenda">
+        <span><i style="background:#98a2b3"></i>Contratado</span>
+        <span><i style="background:#1f4e8c"></i>Cobrado</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grade g2i">
+    <div class="card">
+      <div class="cab">
+        <div>
+          <h2>Por meio de pagamento</h2>
+          <p class="dica">Volume processado pelo acquirer no período</p>
+        </div>
+      </div>
+      <div class="rolagem">
+        <table id="t-meios">
+          <thead>
+            <tr><th>Meio</th><th>Transações</th><th>Valor bruto</th><th>MDR</th><th>Contrato</th><th>Líquido</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cab">
         <div>
           <h2>Contas a pagar e a receber</h2>
-          <p class="hint">Baixa automática contra o extrato bancário</p>
+          <p class="dica">Baixa automática contra o extrato bancário</p>
         </div>
       </div>
       <div class="contas">
         <div class="bloco">
           <h3>Contas a pagar</h3>
           <div class="grande num" id="ap-taxa">—</div>
-          <div class="linha"><span>Títulos no período</span><b id="ap-titulos">—</b></div>
+          <div class="linha"><span>Títulos</span><b id="ap-titulos">—</b></div>
           <div class="linha"><span>Baixados</span><b id="ap-baixados">—</b></div>
           <div class="linha"><span>Vencidos em aberto</span><b id="ap-vencidos">—</b></div>
           <div class="linha"><span>Valor vencido</span><b id="ap-valor">—</b></div>
@@ -214,99 +350,90 @@
         <div class="bloco">
           <h3>Contas a receber</h3>
           <div class="grande num" id="ar-taxa">—</div>
-          <div class="linha"><span>Títulos no período</span><b id="ar-titulos">—</b></div>
+          <div class="linha"><span>Títulos</span><b id="ar-titulos">—</b></div>
           <div class="linha"><span>Baixados</span><b id="ar-baixados">—</b></div>
           <div class="linha"><span>Vencidos em aberto</span><b id="ar-vencidos">—</b></div>
           <div class="linha"><span>Valor vencido</span><b id="ar-valor">—</b></div>
         </div>
       </div>
-      <div class="chart short" style="margin-top:12px;height:150px"><canvas id="c-aging"></canvas></div>
-      <p class="hint" style="margin-top:6px">Aging dos títulos vencidos, por faixa de atraso</p>
+      <div class="chart baixo" style="margin-top:12px"><canvas id="c-aging"></canvas></div>
+      <p class="dica" style="margin-top:6px">Aging dos títulos vencidos, por faixa de atraso</p>
     </div>
   </section>
 
-  <section class="row r3">
-    <div class="card">
-      <div class="head">
-        <div>
-          <h2>Fila de exceções prioritárias</h2>
-          <p class="hint">Maiores impactos primeiro, com a ação que o analista toma em cada caso</p>
-        </div>
+  <section class="card" style="margin-top:12px">
+    <div class="cab">
+      <div>
+        <h2>Fila de exceções</h2>
+        <p class="dica">Maior impacto primeiro, com a ação que o analista toma em cada caso</p>
       </div>
+      <span class="acao" id="fila-total"></span>
+    </div>
+    <div class="filtros" id="filtros">
+      <button class="filtro" data-prioridade="todas" aria-pressed="true">Todas</button>
+      <button class="filtro" data-prioridade="alta" aria-pressed="false">Alta</button>
+      <button class="filtro" data-prioridade="media" aria-pressed="false">Média</button>
+      <button class="filtro" data-prioridade="baixa" aria-pressed="false">Baixa</button>
+    </div>
+    <div class="rolagem">
       <table id="t-excecoes">
         <thead>
-          <tr><th>Tipo</th><th>Chave</th><th>Data</th><th>Impacto</th><th>Prioridade</th></tr>
+          <tr><th>Tipo</th><th>Chave</th><th>Data</th><th>Impacto</th><th>Prioridade</th><th>Ação</th></tr>
         </thead>
         <tbody></tbody>
       </table>
-    </div>
-
-    <div class="card">
-      <div class="head">
-        <div>
-          <h2>Conciliação por fase</h2>
-          <p class="hint">Itens fechados automaticamente em cada etapa</p>
-        </div>
-      </div>
-      <table id="t-fases">
-        <thead>
-          <tr><th>Fase</th><th>Itens</th><th>Exceções</th><th>Taxa</th><th>Valor conciliado</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <p class="hint" style="margin-top:12px">Taxa = itens fechados sem exceção sobre o total de itens
-        conciliáveis da fase. Repasses com data posterior ao corte ficam em trânsito e não entram na conta.</p>
-      <ul class="notas">
-        <li>Prioridade alta: impacto acima de R$ 1.000 ou caso com risco de pagamento em duplicidade.</li>
-        <li>Título vencido é pendência de cobrança, não erro de conciliação: entra no valor em aberto e não no valor a recuperar.</li>
-        <li>Chargeback só fecha quando o débito do estorno aparece compensado no extrato.</li>
-      </ul>
     </div>
   </section>
 
-  <section class="row">
-    <div class="card">
-      <div class="head">
-        <div>
-          <h2>Como o motor decide</h2>
-          <p class="hint">Tolerâncias e chaves de cada etapa, do jeito que estão em src/reconcile.py</p>
-        </div>
-      </div>
-      <div class="regras">
-        <div>
-          <h3>Venda x acquirer</h3>
-          <ul>
-            <li>Chave: <code>id_venda</code> do sistema contra <code>id_venda</code> do arquivo do acquirer.</li>
-            <li>Divergência de valor acima de <code>R$ 0,02</code> vira exceção.</li>
-            <li>Mais de uma transação para a mesma venda é duplicidade.</li>
-            <li>MDR conferido contra o contrato: Pix 0,99%, débito 1,49%, crédito 3,19%, parcelado 4,29%, boleto taxa fixa.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Repasse x extrato</h3>
-          <ul>
-            <li>Chave primária: número do lote no documento do lançamento.</li>
-            <li>Sem documento, casa por valor exato dentro de 3 dias.</li>
-            <li>Segunda passada: valor até 2% diferente, para separar divergência de repasse que não caiu.</li>
-            <li>Lote com data de repasse depois do corte fica em trânsito, não é exceção.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Contas a pagar/receber</h3>
-          <ul>
-            <li>Chave primária: número do título no documento do lançamento.</li>
-            <li>Sem documento, casa por valor e data: 3 dias antes a 6 depois.</li>
-            <li>Pagamento em lote: um débito para vários títulos, conferido pela soma.</li>
-            <li>Título pago sem débito no extrato é risco de pagamento em duplicidade e vai para prioridade alta.</li>
-          </ul>
-        </div>
+  <section class="card" style="margin-top:12px">
+    <div class="cab">
+      <div>
+        <h2>Como o motor decide</h2>
+        <p class="dica">Chaves, tolerâncias e o que ele fecha sem chamar ninguém, do jeito que está em src/reconcile.py</p>
       </div>
     </div>
+    <div class="regras">
+      <div>
+        <h3>Venda x acquirer</h3>
+        <ul>
+          <li>Chave: <code>id_venda</code> do sistema contra o do arquivo do acquirer.</li>
+          <li>Divergência acima de <code>R$ 0,02</code> vira exceção; abaixo disso entra no extrato de resíduo.</li>
+          <li>MDR conferido por modalidade: Pix 0,99%, débito 1,49%, crédito 3,19%, parcelado 4,29%, boleto taxa fixa.</li>
+          <li>Cobrança repetida só vira exceção se não houver estorno no arquivo do acquirer.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Repasse x extrato</h3>
+        <ul>
+          <li>Chave primária: número do lote no documento do lançamento.</li>
+          <li>Sem documento, casa valor exato dentro de 3 dias.</li>
+          <li>Crédito que soma vários lotes do mesmo dia e lote creditado em partes são fechados pela soma.</li>
+          <li>Chargeback descontado dentro do repasse é reconhecido pela diferença exata, até 5 dias.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contas a pagar e a receber</h3>
+        <ul>
+          <li>Chave primária: número do título no documento do lançamento.</li>
+          <li>Sem documento, casa valor e data: 3 dias antes a 6 depois.</li>
+          <li>Um Pix que quita vários títulos do mesmo cliente é aberto pela soma.</li>
+          <li>Título pago sem débito no extrato é risco de pagar duas vezes e vai para prioridade alta.</li>
+        </ul>
+      </div>
+    </div>
+    <ul class="notas">
+      <li>Taxa automática = itens fechados sem intervenção humana (casados exatos + resolvidos pelo motor)
+        sobre os itens conciliáveis do período.</li>
+      <li>Título vencido e repasse com data depois do corte não entram na conta: são pendência de prazo e
+        trânsito, não falha de conciliação. Os dois aparecem em cartão próprio.</li>
+      <li>Resíduo de centavo é toda diferença absorvida pela tolerância. Fica registrado em
+        <code>out/residuo.csv</code>, com chave e valor, para não existir centavo sem dono.</li>
+    </ul>
   </section>
 
   <footer>
     <span>Pablo Pietro · <a href="https://github.com/pablopietro-data/conciliacao-financeira">código e dados no GitHub</a></span>
-    <span id="f-rodape">Dados sintéticos gerados por script, com seed fixa. Nenhum dado real de empresa ou pessoa.</span>
+    <span>Dados sintéticos gerados por script, com seed fixa. Nenhum dado real de empresa ou pessoa.</span>
   </footer>
 </div>
 
@@ -323,89 +450,122 @@
   var nf2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 
   function dataBR(iso) { var p = (iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : iso; }
+  function milhar(v) {
+    var abs = Math.abs(v);
+    if (abs >= 1000000) return 'R$ ' + (v/1000000).toFixed(1).replace('.', ',') + ' mi';
+    if (abs >= 1000) return 'R$ ' + (v/1000).toFixed(0) + ' mil';
+    return 'R$ ' + v.toFixed(0);
+  }
+  function elo(seletor, html) { var alvo = document.querySelector(seletor); if (alvo) alvo.innerHTML = html; }
 
   document.getElementById('f-periodo').textContent =
     dataBR(D.meta.periodo_inicio) + ' – ' + dataBR(D.meta.periodo_fim);
   document.getElementById('f-corte').textContent = dataBR(D.meta.data_corte);
+  document.getElementById('f-versao').textContent = D.meta.versao_motor;
+
+  /* ---------- ícones ---------- */
+  function icone(caminho, cor) {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="' + cor +
+      '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + caminho + '</svg>';
+  }
+  var ICONE = {
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+    alerta: '<path d="M12 3.5 21 19H3z"/><path d="M12 9.5v4M12 16.2v.6"/>',
+    moeda: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M9.5 10.5h5M9.5 14h5"/>',
+    centavo: '<path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/>',
+    engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    relogio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+    lupa: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'
+  };
 
   /* ---------- KPIs ---------- */
-  function tile(path, cor) {
-    return '<div class="tile" style="background:' + cor + '1a">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + cor +
-      '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
-  }
-  function anel(pct) {
-    var r = 17, cc = 2 * Math.PI * r, on = cc * pct / 100;
-    return '<svg class="ring" width="46" height="46" viewBox="0 0 46 46">' +
-      '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="#eef1f6" stroke-width="5"/>' +
-      '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="#1f4e8c" stroke-width="5" ' +
+  function anel(pct, cor) {
+    var r = 16, cc = 2 * Math.PI * r, on = cc * pct / 100;
+    return '<svg class="medidor" width="44" height="44" viewBox="0 0 44 44">' +
+      '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="#eef1f6" stroke-width="5"/>' +
+      '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="' + cor + '" stroke-width="5" ' +
       'stroke-dasharray="' + on.toFixed(1) + ' ' + cc.toFixed(1) + '" stroke-linecap="round" ' +
-      'transform="rotate(-90 23 23)"/></svg>';
+      'transform="rotate(-90 22 22)"/></svg>';
+  }
+  function cartao(k) {
+    return '<div class="kpi' + (k.destaque ? ' destaque' : '') + (k.medidor ? ' com-medidor' : '') + '">' +
+      '<div class="rotulo">' + (k.icone || '') + '<span>' + k.rotulo + '</span></div>' +
+      '<div class="valor num">' + k.valor + '</div>' +
+      '<div class="sub">' + k.sub + '</div>' + (k.medidor || '') + '</div>';
   }
 
-  var kpis = [
-    {lab:'Conciliação automática', val:nf2.format(C.taxa_automatica_pct) + '%',
-     tile:tile('<path d="M20 6 9 17l-5-5"/>', '#0e9f6e'), big:true,
-     sub:num.format(C.conciliados) + ' de ' + num.format(C.itens) + ' itens', ring:anel(C.taxa_automatica_pct)},
-    {lab:'Vendas conciliadas', val:brl.format(F[0].valor_conciliado),
-     tile:tile('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', '#1f4e8c'),
-     sub:num.format(D.volumes.vendas) + ' vendas no período'},
-    {lab:'Repasses conciliados', val:brl.format(F[1].valor_conciliado),
-     tile:tile('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>', '#2f6fdb'),
-     sub:num.format(D.volumes.lotes) + ' lotes de repasse'},
-    {lab:'Exceções abertas', val:num.format(C.excecoes),
-     tile:tile('<path d="M12 3.5 21 19H3z"/><path d="M12 9.5v4M12 16.2v.6"/>', '#c8443a'),
-     sub:'R$ ' + brl2.format(C.valor_em_aberto).replace('R$', '').trim() + ' em aberto'},
-    {lab:'Valor a recuperar', val:brl.format(C.valor_a_recuperar),
-     tile:tile('<path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/>', '#d9880f'),
-     sub:'MDR, divergências e baixas parciais'},
-    {lab:'Em trânsito', val:brl.format(C.em_transito_valor),
-     tile:tile('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>', '#6b4fa8'),
-     sub:num.format(C.em_transito) + ' repasses previstos após o corte'}
+  var principais = [
+    {rotulo:'Conciliação automática', valor: nf2.format(C.taxa_automatica_pct) + '%',
+     icone: icone(ICONE.check, '#0e9f6e'), destaque:true, medidor: anel(C.taxa_automatica_pct, '#1f4e8c'),
+     sub: num.format(C.conciliados + C.resolvidos) + ' de ' + num.format(C.itens) + ' itens'},
+    {rotulo:'Itens conciliados', valor: num.format(C.conciliados),
+     icone: icone(ICONE.doc, '#1f4e8c'),
+     sub: 'casamento exato de chave, valor e data'},
+    {rotulo:'Exceções abertas', valor: num.format(C.excecoes),
+     icone: icone(ICONE.alerta, '#c8443a'),
+     sub: brl2.format(C.valor_excecoes) + ' de impacto'},
+    {rotulo:'Valor a recuperar', valor: brl.format(C.valor_a_recuperar),
+     icone: icone(ICONE.moeda, '#d9880f'),
+     sub: 'MDR, divergência, duplicidade e baixa parcial'},
+    {rotulo:'Resíduo de centavo', valor: brl2.format(C.residuo.valor),
+     icone: icone(ICONE.centavo, '#6b4fa8'),
+     sub: num.format(C.residuo.itens) + ' itens dentro da tolerância'}
   ];
-  document.getElementById('kpis').innerHTML = kpis.map(function (k) {
-    return '<div class="kpi' + (k.big ? ' big' : '') + (k.ring ? ' has-ring' : '') + '">' +
-      '<div class="top"><div class="lab">' + k.lab + '</div>' + k.tile + '</div>' +
-      '<div class="val num">' + k.val + '</div><div class="sub">' + k.sub + '</div>' +
-      (k.ring || '') + '</div>';
-  }).join('');
+  elo('#kpis-principais', principais.map(cartao).join(''));
+
+  var secundarios = [
+    {rotulo:'Resolvidos pelo motor', valor: num.format(C.resolvidos),
+     icone: icone(ICONE.engrenagem, '#0e7c6b'),
+     sub: brl.format(C.valor_resolvido) + ' fechados sem intervenção'},
+    {rotulo:'Pendências em aberto', valor: num.format(C.pendencias.quantidade),
+     icone: icone(ICONE.relogio, '#98a2b3'),
+     sub: brl.format(C.pendencias.valor) + ' · ' + num.format(C.pendencias.vencidas) + ' vencidas'},
+    {rotulo:'Em trânsito', valor: brl.format(C.em_transito.valor),
+     icone: icone(ICONE.relogio, '#2f6fdb'),
+     sub: num.format(C.em_transito.quantidade) + ' itens previstos após o corte'},
+    {rotulo:'Cobertura do extrato', valor: nf2.format(D.cobertura.pct) + '%',
+     icone: icone(ICONE.lupa, '#1f4e8c'),
+     sub: num.format(D.cobertura.classificados) + ' de ' + num.format(D.cobertura.lancamentos) + ' lançamentos'}
+  ];
+  elo('#kpis-secundarios', secundarios.map(cartao).join(''));
+
+  /* ---------- funil ---------- */
+  var maior = Math.max.apply(null, D.funil.map(function (f) { return Math.abs(f.valor); }));
+  elo('#funil', D.funil.map(function (f) {
+    var largura = Math.max(5, Math.round(100 * Math.abs(f.valor) / maior));
+    return '<div class="linha ' + f.tipo + '">' +
+      '<div class="etapa">' + f.etapa + '<small>' + f.detalhe + '</small></div>' +
+      '<div class="cifra">' + brl.format(f.valor) + '</div>' +
+      '<div class="trilho"><i style="width:' + largura + '%"></i></div></div>';
+  }).join(''));
+
+  /* ---------- cobertura ---------- */
+  elo('#cobertura',
+    '<div class="grande num">' + nf2.format(D.cobertura.pct) + '%</div>' +
+    '<div class="linha"><span>Lançamentos no extrato</span><b>' + num.format(D.cobertura.lancamentos) + '</b></div>' +
+    '<div class="linha"><span>Conciliados</span><b>' + num.format(D.cobertura.conciliados) + '</b></div>' +
+    '<div class="linha"><span>Em exceção</span><b>' + num.format(D.cobertura.excecoes) + '</b></div>' +
+    '<div class="linha"><span>Fora do escopo (tarifa, IOF, rendimento)</span><b>' + num.format(D.cobertura.fora_do_escopo) + '</b></div>' +
+    '<div class="linha"><span>Créditos</span><b>' + brl.format(D.cobertura.valor_creditos) + '</b></div>' +
+    '<div class="linha"><span>Débitos</span><b>' + brl.format(D.cobertura.valor_debitos) + '</b></div>');
 
   /* ---------- gráficos ---------- */
   Chart.defaults.font.family = '"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif';
   Chart.defaults.font.size = 11;
   Chart.defaults.color = '#667085';
+  var graficos = [];
 
-  var S = D.serie_diaria;
-  var passo = Math.max(1, Math.ceil(S.labels.length / 14));
-  var rotulos = S.labels.map(function (l, i) { return i % passo === 0 ? dataBR(l) : ''; });
+  function registrar(chart) { graficos.push(chart); return chart; }
+  function larguraDe(id) {
+    var no = document.getElementById(id);
+    return no && no.parentElement ? no.parentElement.clientWidth : 640;
+  }
+  function quantosRotulos(largura, porRotulo) {
+    return Math.max(3, Math.min(14, Math.floor(largura / (porRotulo || 74))));
+  }
 
-  new Chart(document.getElementById('c-diario'), {
-    data: {
-      labels: rotulos,
-      datasets: [
-        {type:'line', label:'Conciliado', data:S.conciliado, borderColor:'#1f4e8c',
-         backgroundColor:'rgba(31,78,140,.10)', fill:true, borderWidth:1.8, pointRadius:0,
-         tension:.25, yAxisID:'y'},
-        {type:'bar', label:'Exceções', data:S.excecao, backgroundColor:'rgba(200,68,58,.75)',
-         borderRadius:2, barPercentage:.7, yAxisID:'y1'}
-      ]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
-        return c.dataset.label + ': ' + brl2.format(c.parsed.y);}}}},
-      scales:{
-        x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:false}},
-        y:{position:'left', grid:{color:'#eef1f6'}, border:{display:false},
-           ticks:{callback:function (v) { return 'R$ ' + (v/1000).toFixed(0) + ' mil'; }}},
-        y1:{position:'right', grid:{display:false}, border:{display:false},
-            ticks:{callback:function (v) { return 'R$ ' + (v/1000).toFixed(1) + ' mil'; }}}
-      }
-    }
-  });
-
-  var tipos = D.excecoes_por_tipo.slice(0, 9);
-  var nomes = {
+  var NOMES = {
     TITULO_VENCIDO:'Título vencido', RECEBIMENTO_SEM_TITULO:'Recebimento sem título',
     REPASSE_SEM_ORIGEM:'Repasse sem origem', REPASSE_NAO_IDENTIFICADO:'Repasse não identificado',
     PAGAMENTO_SEM_TITULO:'Pagamento sem título', BAIXA_PARCIAL:'Baixa parcial',
@@ -413,64 +573,198 @@
     VENDA_SEM_TRANSACAO:'Venda sem transação', ESTORNO_NAO_REPASSADO:'Chargeback não compensado',
     TRANSACAO_SEM_VENDA:'Transação sem venda', DUPLICIDADE:'Duplicidade',
     VALOR_DIVERGENTE:'Valor divergente', LOTE_DIVERGENTE:'Lote divergente',
-    MDR_DIVERGENTE:'MDR divergente', REPASSE_VALOR_DIVERGENTE:'Repasse divergente'
+    MDR_DIVERGENTE:'MDR acima do contrato', REPASSE_VALOR_DIVERGENTE:'Repasse divergente'
   };
-  var cores = {alta:'#c8443a', media:'#d9880f', baixa:'#98a2b3'};
-  new Chart(document.getElementById('c-tipos'), {
-    type:'bar',
-    data:{labels:tipos.map(function (t) { return nomes[t.tipo] || t.tipo; }),
-          datasets:[{data:tipos.map(function (t) { return t.valor; }),
-                     backgroundColor:tipos.map(function (t) { return cores[t.prioridade] || '#98a2b3'; }),
-                     borderRadius:3, barPercentage:.72}]},
-    options:{
-      indexAxis:'y', responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false}, tooltip:{callbacks:{
-        label:function (c) { var t = tipos[c.dataIndex];
-          return brl2.format(t.valor) + ' · ' + t.quantidade + ' caso(s)'; }}}},
-      scales:{x:{grid:{color:'#eef1f6'}, border:{display:false},
-                 ticks:{callback:function (v) { return 'R$ ' + (v/1000).toFixed(0) + ' mil'; }}},
-              y:{grid:{display:false}, border:{display:false},
-                 ticks:{font:{size:11}, color:'#344054'}}}
-    }
-  });
+  var NOMES_RESOLUCAO = {
+    RECEBIMENTO_AGRUPADO:'Pix que quita vários títulos', REPASSE_CONSOLIDADO:'Lote consolidado no crédito',
+    RECEBIMENTO_FRACIONADO:'Título recebido em partes', REPASSE_FRACIONADO:'Lote creditado em partes',
+    MDR_A_FAVOR:'MDR abaixo do contrato', REPASSE_COM_CHARGEBACK:'Repasse líquido de chargeback',
+    CHARGEBACK_DEDUZIDO:'Chargeback descontado no repasse', PAGAMENTO_AGRUPADO:'Pagamento agrupado',
+    DUPLICIDADE_ESTORNADA:'Captura repetida já estornada'
+  };
+  var CORES = {alta:'#c8443a', media:'#d9880f', baixa:'#98a2b3'};
 
-  var meios = D.por_meio;
-  new Chart(document.getElementById('c-meios'), {
-    type:'doughnut',
-    data:{labels:meios.map(function (m) { return m.meio; }),
-          datasets:[{data:meios.map(function (m) { return m.valor_bruto; }),
-                     backgroundColor:['#1f4e8c','#2f6fdb','#d9880f','#6b4fa8','#0e7c6b'],
-                     borderWidth:2, borderColor:'#fff'}]},
-    options:{responsive:true, maintainAspectRatio:false, cutout:'62%',
-      plugins:{legend:{position:'right', labels:{boxWidth:9, boxHeight:9, usePointStyle:true,
-        pointStyle:'rect', padding:10, font:{size:11}}},
-        tooltip:{callbacks:{label:function (c) {
-          var m = meios[c.dataIndex];
-          return m.meio + ': ' + brl.format(m.valor_bruto) + ' (' + num.format(m.transacoes) + ')'; }}}}}
-  });
+  function serieDiaria() {
+    var S = D.serie_diaria;
+    var limite = quantosRotulos(larguraDe('c-diario'), 66);
+    var passo = Math.max(1, Math.ceil(S.labels.length / limite));
+    var rotulos = S.labels.map(function (l, i) { return i % passo === 0 ? dataBR(l) : ''; });
+    return {rotulos: rotulos, dados: S};
+  }
 
-  document.querySelector('#t-meios tbody').innerHTML = meios.map(function (m) {
+  function montarDiario() {
+    var base = serieDiaria();
+    return registrar(new Chart(document.getElementById('c-diario'), {
+      type:'line',
+      data:{labels: base.rotulos, datasets:[
+        {label:'Conciliado', data: base.dados.conciliado, borderColor:'#1f4e8c',
+         backgroundColor:'rgba(31,78,140,.10)', fill:true, borderWidth:1.8, pointRadius:0,
+         tension:.25, spanGaps:true},
+        {label:'Resolvido', data: base.dados.resolvido, borderColor:'#0e7c6b',
+         backgroundColor:'rgba(14,124,107,.10)', fill:true, borderWidth:1.4, pointRadius:0,
+         tension:.25, spanGaps:true}
+      ]},
+      options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          return c.dataset.label + ': ' + brl2.format(c.parsed.y);}}}},
+        scales:{
+          x:{grid:{display:false}, border:{display:false},
+             ticks:{maxRotation:0, minRotation:0, autoSkip:false, font:{size:11}}},
+          y:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:5, font:{size:11}, callback:function (v) { return milhar(v); }}}
+        }}
+    }));
+  }
+
+  function montarExcecoesDia() {
+    var base = serieDiaria();
+    return registrar(new Chart(document.getElementById('c-excecoes-dia'), {
+      type:'bar',
+      data:{labels: base.rotulos, datasets:[
+        {label:'Exceções', data: base.dados.excecao, backgroundColor:'rgba(200,68,58,.72)',
+         borderRadius:2, barPercentage:.8}
+      ]},
+      options:{responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          return brl2.format(c.parsed.y);}}}},
+        scales:{
+          x:{grid:{display:false}, border:{display:false},
+             ticks:{maxRotation:0, minRotation:0, autoSkip:false, font:{size:11}}},
+          y:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return milhar(v); }}}
+        }}
+    }));
+  }
+
+  function montarTipos() {
+    var tipos = D.excecoes_por_tipo.slice(0, 8);
+    return registrar(new Chart(document.getElementById('c-tipos'), {
+      type:'bar',
+      data:{labels: tipos.map(function (t) { return NOMES[t.tipo] || t.tipo; }),
+            datasets:[{data: tipos.map(function (t) { return t.valor; }),
+                       backgroundColor: tipos.map(function (t) { return CORES[t.prioridade] || '#98a2b3'; }),
+                       borderRadius:3, barPercentage:.74}]},
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          var t = tipos[c.dataIndex];
+          return brl2.format(t.valor) + ' · ' + t.quantidade + ' caso(s)';}}}},
+        scales:{
+          x:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return milhar(v); }}},
+          y:{grid:{display:false}, border:{display:false},
+             ticks:{font:{size:11}, color:'#344054', autoSkip:false}}
+        }}
+    }));
+  }
+
+  function montarResolucoes() {
+    var lista = D.resolucoes_por_tipo.slice(0, 7);
+    elo('#legenda-resolucoes', lista.map(function (r) {
+      return '<span>' + (NOMES_RESOLUCAO[r.tipo] || r.tipo) + ': <b>' + r.quantidade + '</b></span>';
+    }).join(''));
+    return registrar(new Chart(document.getElementById('c-resolucoes'), {
+      type:'bar',
+      data:{labels: lista.map(function (r) { return NOMES_RESOLUCAO[r.tipo] || r.tipo; }),
+            datasets:[{data: lista.map(function (r) { return r.quantidade; }),
+                       backgroundColor:'#0e7c6b', borderRadius:3, barPercentage:.7}]},
+      options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          var r = lista[c.dataIndex];
+          return r.quantidade + ' item(ns) · ' + brl.format(r.valor);}}}},
+        scales:{
+          x:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{precision:0, maxTicksLimit:5, font:{size:11}}},
+          y:{grid:{display:false}, border:{display:false},
+             ticks:{font:{size:11}, color:'#344054', autoSkip:false}}
+        }}
+    }));
+  }
+
+  function montarMdr() {
+    var meios = D.por_meio.filter(function (m) { return m.modalidade !== 'boleto'; });
+    var curto = {Pix:'Pix', 'Cartão de crédito':'Crédito', 'Cartão parcelado':'Parcelado',
+                 'Cartão de débito':'Débito', 'Boleto':'Boleto'};
+    return registrar(new Chart(document.getElementById('c-mdr'), {
+      type:'bar',
+      data:{labels: meios.map(function (m) { return curto[m.meio] || m.meio; }),
+            datasets:[
+              {label:'Contratado', data: meios.map(function (m) { return m.contratado_pct; }),
+               backgroundColor:'#98a2b3', borderRadius:3, barPercentage:.72},
+              {label:'Cobrado', data: meios.map(function (m) { return m.mdr_pct; }),
+               backgroundColor:'#1f4e8c', borderRadius:3, barPercentage:.72}
+            ]},
+      options:{responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          return c.dataset.label + ': ' + nf2.format(c.parsed.y) + '%';}}}},
+        scales:{
+          x:{grid:{display:false}, border:{display:false},
+             ticks:{maxRotation:0, minRotation:0, font:{size:11}}},
+          y:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return nf2.format(v) + '%'; }}}
+        }}
+    }));
+  }
+
+  function montarAging() {
+    var aging = D.contas.aging;
+    var curto = {'1 a 30 dias':'1-30', '31 a 60 dias':'31-60', '61 a 90 dias':'61-90',
+                 'mais de 90 dias':'90+'};
+    return registrar(new Chart(document.getElementById('c-aging'), {
+      type:'bar',
+      data:{labels: aging.map(function (a) { return curto[a.faixa] || a.faixa; }),
+            datasets:[
+              {label:'A pagar', data: aging.map(function (a) { return a.ap; }),
+               backgroundColor:'#c8443a', borderRadius:3, barPercentage:.7},
+              {label:'A receber', data: aging.map(function (a) { return a.ar; }),
+               backgroundColor:'#1f4e8c', borderRadius:3, barPercentage:.7}]},
+      options:{responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label:function (c) {
+          var faixa = aging[c.dataIndex];
+          return c.dataset.label + ': ' + brl2.format(c.parsed.y) + ' (' + faixa.faixa + ')';}}}},
+        scales:{
+          x:{grid:{display:false}, border:{display:false},
+             ticks:{maxRotation:0, minRotation:0, font:{size:11}}},
+          y:{beginAtZero:true, grid:{color:'#eef1f6'}, border:{display:false},
+             ticks:{maxTicksLimit:4, font:{size:11}, callback:function (v) { return milhar(v); }}}
+        }}
+    }));
+  }
+
+  function desenhar() {
+    graficos.forEach(function (g) { g.destroy(); });
+    graficos = [];
+    montarDiario();
+    montarExcecoesDia();
+    montarTipos();
+    montarResolucoes();
+    montarMdr();
+    montarAging();
+  }
+
+  /* ---------- fases ---------- */
+  var NOME_FASE = {venda_acquirer:'Venda x acquirer', repasse_extrato:'Repasse x extrato',
+                   chargeback:'Chargeback', contas_pagar:'Contas a pagar', contas_receber:'Contas a receber'};
+  elo('#fases', F.map(function (f) {
+    var total = f.itens || 1;
+    return '<div class="fase-linha">' +
+      '<div class="nome">' + NOME_FASE[f.fase] + '<small>' + num.format(f.itens) + ' itens · ' +
+      num.format(f.conciliados) + ' exatos, ' + num.format(f.resolvidos) + ' resolvidos, ' +
+      num.format(f.excecoes) + ' exceções</small></div>' +
+      '<div class="taxa">' + nf2.format(f.taxa) + '%</div>' +
+      '<div class="barra">' +
+        '<i class="ok" style="width:' + (100 * f.conciliados / total).toFixed(2) + '%"></i>' +
+        '<i class="res" style="width:' + (100 * f.resolvidos / total).toFixed(2) + '%"></i>' +
+        '<i class="exc" style="width:' + (100 * f.excecoes / total).toFixed(2) + '%"></i>' +
+      '</div></div>';
+  }).join(''));
+
+  /* ---------- meios ---------- */
+  document.querySelector('#t-meios tbody').innerHTML = D.por_meio.map(function (m) {
     return '<tr><td>' + m.meio + '</td><td>' + num.format(m.transacoes) + '</td>' +
-      '<td>' + brl2.format(m.valor_bruto) + '</td><td>' + nf2.format(m.mdr_pct) + '%</td>' +
-      '<td>' + brl2.format(m.valor_liquido) + '</td></tr>';
+      '<td>' + brl.format(m.valor_bruto) + '</td><td>' + nf2.format(m.mdr_pct) + '%</td>' +
+      '<td>' + (m.modalidade === 'boleto' ? 'fixo' : nf2.format(m.contratado_pct) + '%') + '</td>' +
+      '<td>' + brl.format(m.valor_liquido) + '</td></tr>';
   }).join('');
-
-  var aging = D.contas.aging;
-  new Chart(document.getElementById('c-aging'), {
-    type:'bar',
-    data:{labels:aging.map(function (a) { return a.faixa; }),
-          datasets:[
-            {label:'A pagar', data:aging.map(function (a) { return a.ap; }),
-             backgroundColor:'#c8443a', borderRadius:3, barPercentage:.7},
-            {label:'A receber', data:aging.map(function (a) { return a.ar; }),
-             backgroundColor:'#1f4e8c', borderRadius:3, barPercentage:.7}]},
-    options:{responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom', labels:{boxWidth:9, boxHeight:9, usePointStyle:true,
-        pointStyle:'rect', padding:10, font:{size:11}}},
-        tooltip:{callbacks:{label:function (c) { return c.dataset.label + ': ' + brl2.format(c.parsed.y); }}}},
-      scales:{x:{grid:{display:false}}, y:{grid:{color:'#eef1f6'}, border:{display:false},
-        ticks:{callback:function (v) { return 'R$ ' + (v/1000).toFixed(0) + ' mil'; }}}}}
-  });
 
   /* ---------- contas ---------- */
   function preencher(prefixo, dados) {
@@ -484,24 +778,40 @@
   preencher('ar', D.contas.ar);
 
   /* ---------- fila de exceções ---------- */
-  var prioridadeLabel = {alta:'alta', media:'média', baixa:'baixa'};
-  document.querySelector('#t-excecoes tbody').innerHTML = D.excecoes_destaque.map(function (e) {
-    return '<tr><td>' + (nomes[e.tipo] || e.tipo) + '</td>' +
-      '<td class="mono">' + e.chave + '</td><td>' + dataBR(e.data) + '</td>' +
-      '<td>' + brl2.format(Math.abs(e.valor)) + '</td>' +
-      '<td><span class="tag ' + e.prioridade + '">' + prioridadeLabel[e.prioridade] + '</span></td></tr>';
-  }).join('');
+  var ROTULO_PRIORIDADE = {alta:'alta', media:'média', baixa:'baixa'};
+  var fila = D.excecoes_destaque;
+  document.getElementById('fila-total').textContent =
+    num.format(C.excecoes) + ' no período · maiores impactos abaixo';
 
-  /* ---------- fases ---------- */
-  var nomeFase = {venda_acquirer:'Venda x acquirer', repasse_extrato:'Repasse x extrato',
-                  chargeback:'Chargeback', contas_pagar:'Contas a pagar', contas_receber:'Contas a receber'};
-  document.querySelector('#t-fases tbody').innerHTML = F.map(function (f) {
-    return '<tr><td>' + nomeFase[f.fase] + '</td><td>' + num.format(f.itens) + '</td>' +
-      '<td>' + num.format(f.excecoes) + '</td>' +
-      '<td><b>' + nf2.format(f.taxa) + '%</b></td>' +
-      '<td>' + brl.format(f.valor_conciliado) + '</td></tr>';
-  }).join('');
+  function desenharFila(prioridade) {
+    var linhas = fila.filter(function (e) {
+      return prioridade === 'todas' || e.prioridade === prioridade;
+    });
+    document.querySelector('#t-excecoes tbody').innerHTML = linhas.map(function (e) {
+      return '<tr><td>' + (NOMES[e.tipo] || e.tipo) + '</td>' +
+        '<td class="mono">' + e.chave + '</td><td>' + dataBR(e.data) + '</td>' +
+        '<td>' + brl2.format(Math.abs(e.valor)) + '</td>' +
+        '<td><span class="tag ' + e.prioridade + '">' + ROTULO_PRIORIDADE[e.prioridade] + '</span></td>' +
+        '<td>' + (e.acao || '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">Nenhuma exceção nessa prioridade entre as maiores.</td></tr>';
+  }
+  desenharFila('todas');
+  Array.prototype.forEach.call(document.querySelectorAll('.filtro'), function (botao) {
+    botao.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.filtro'), function (outro) {
+        outro.setAttribute('aria-pressed', String(outro === botao));
+      });
+      desenharFila(botao.getAttribute('data-prioridade'));
+    });
+  });
 
+  /* ---------- desenho e resize ---------- */
+  desenhar();
+  var espera;
+  window.addEventListener('resize', function () {
+    clearTimeout(espera);
+    espera = setTimeout(desenhar, 220);
+  });
 })();
 </script>
 </body>
